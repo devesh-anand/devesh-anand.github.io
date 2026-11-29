@@ -37,12 +37,12 @@ const { props } = Astro;
 
 <style>
   #main-content {
-    @apply mx-auto w-full max-w-3xl px-4 pb-4;
+    @apply mx-auto w-full max-w-3xl px-5 pb-16;
   }
-  #main-content h1 {
-    @apply text-2xl font-semibold sm:text-3xl;
+  #main-content > h1 {
+    @apply mt-4 text-[2.6rem] leading-none tracking-[-0.025em] sm:text-[3.6rem];
   }
-  #main-content p {
-    @apply mb-6 mt-2 italic;
+  #main-content > p {
+    @apply mb-12 mt-4 text-[1.15rem] italic text-skin-muted;
   }
 </style>

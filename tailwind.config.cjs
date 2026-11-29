@@ -16,23 +16,31 @@ module.exports = {
     // if one breakpoint is not enough for you
     screens: {
       sm: "640px",
+      lg: "1024px",
     },
 
     extend: {
       textColor: {
         skin: {
           base: withOpacity("--color-text-base"),
+          muted: withOpacity("--color-muted"),
           accent: withOpacity("--color-accent"),
           inverted: withOpacity("--color-fill"),
         },
       },
       backgroundColor: {
         skin: {
+          line: withOpacity("--color-border"),
           fill: withOpacity("--color-fill"),
           accent: withOpacity("--color-accent"),
           inverted: withOpacity("--color-text-base"),
           card: withOpacity("--color-card"),
           "card-muted": withOpacity("--color-card-muted"),
+        },
+      },
+      textDecorationColor: {
+        skin: {
+          accent: withOpacity("--color-accent"),
         },
       },
       outlineColor: {
@@ -43,6 +51,7 @@ module.exports = {
       borderColor: {
         skin: {
           line: withOpacity("--color-border"),
+          muted: withOpacity("--color-muted"),
           fill: withOpacity("--color-text-base"),
           accent: withOpacity("--color-accent"),
         },
@@ -50,6 +59,7 @@ module.exports = {
       fill: {
         skin: {
           base: withOpacity("--color-text-base"),
+          muted: withOpacity("--color-muted"),
           accent: withOpacity("--color-accent"),
         },
         transparent: "transparent",
@@ -60,7 +70,10 @@ module.exports = {
         }
       },
       fontFamily: {
-        mono: ["IBM Plex Mono", "monospace"],
+        // Spectral throughout: Light for display (see .font-display in base.css), Regular for reading.
+        display: ["Spectral", "Georgia", "serif"],
+        serif: ["Spectral", "Georgia", "serif"],
+        mono: ["'Fragment Mono'", "ui-monospace", "monospace"],
       },
 
       typography: {

@@ -4,9 +4,9 @@ export const SITE: Site = {
   website: "https://deve.sh", // replace this with your deployed domain
   author: "Devesh Anand Srivastava",
   profile: "https://deve.sh",
-  desc: "Hi, I am Devesh. A softwre engineer by profession, but an artist by heart. This is my online haven where I share my thoughts and my work.",
+  desc: "Hi, I am Devesh. A software engineer by profession, but an artist by heart. This is my online haven where I share my thoughts and my work.",
   title: "Devesh Anand",
-  ogImage: "astropaper-og.jpg",
+  ogImage: "og.png",
   lightAndDarkMode: true,
   postPerIndex: 4,
   postPerPage: 4,
@@ -47,9 +47,9 @@ export const SOCIALS: SocialObjects = [
   },
   {
     name: "Mail",
-    href: "mailto:yourmail@gmail.com",
+    href: "mailto:contactdeveshanand@gmail.com",
     linkTitle: `Send an email to ${SITE.title}`,
-    active: false,
+    active: true,
   },
   {
     name: "Twitch",
@@ -125,9 +125,9 @@ export const SOCIALS: SocialObjects = [
   },
   {
     name: "Telegram",
-    href: "",
+    href: "https://t.me/deveshanand",
     linkTitle: `${SITE.title} on Telegram`,
-    active: false,
+    active: true,
   },
   {
     name: "Mastodon",
