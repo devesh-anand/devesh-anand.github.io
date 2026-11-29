@@ -1,143 +1,132 @@
 ---
-import Layout from '../../layouts/Layout.astro';
-import Main from '../../layouts/Main.astro';
-import { Image } from 'astro:assets';
-import { getCollection, type CollectionEntry } from 'astro:content';
-import Tag from '../../components/Tag.astro';
-import Header from '../../components/Header.astro';
-import Footer from '../../components/Footer.astro';
+import Layout from "@layouts/Layout.astro";
+import { Image } from "astro:assets";
+import { getCollection, type CollectionEntry } from "astro:content";
+import Tag from "@components/Tag.astro";
+import Header from "@components/Header.astro";
+import Footer from "@components/Footer.astro";
+import { brandName } from "@utils/brandName";
 
 export async function getStaticPaths() {
-  const carEntries = await getCollection('cars');
-  return carEntries.map((entry: CollectionEntry<'cars'>) => ({
+  const carEntries = await getCollection("cars");
+  return carEntries.map((entry: CollectionEntry<"cars">) => ({
     params: { slug: entry.slug },
     props: { car: entry },
   }));
 }
 
 interface Props {
-  car: CollectionEntry<'cars'>;
+  car: CollectionEntry<"cars">;
 }
 
 const { car } = Astro.props;
 const { data } = car;
 
-interface Photo {
-  image_url: string;
-  is_main?: boolean;
-}
+const mainPhoto = data.photo_gallery.find(p => p.is_main) ?? data.photo_gallery[0];
+const otherPhotos = data.photo_gallery.filter(p => p !== mainPhoto);
 
-let mainImageUrl: string | null | undefined = null;
-let otherImages: Photo[] = [];
-
-if (data.photo_gallery && data.photo_gallery.length > 0) {
-  const mainPhoto = data.photo_gallery.find((p: Photo) => p.is_main === true);
-  if (mainPhoto) {
-    mainImageUrl = mainPhoto.image_url;
-    otherImages = data.photo_gallery.filter((p: Photo) => p.image_url !== mainImageUrl);
-  } else {
-    mainImageUrl = data.photo_gallery[0]?.image_url;
-    otherImages = data.photo_gallery.slice(1);
-  }
-}
+const specs = [
+  ["Brand", brandName(data.brand)],
+  ["Series", data.series],
+  ["Model year", data.model_year],
+  ["Scale", data.scale],
+  ["Status", data.status?.replace("_", " ")],
+].filter(([, value]) => value !== undefined && value !== "");
 ---
 
-<Layout title={data.name}>
-<Header />
-  <Main pageTitle={data.name || "Car Details"} pageDesc={`${data.brand || "Unknown Brand"} ${data.name || ""}`.trim()}>
-    <article class="bg-white dark:bg-zinc-800 shadow-lg rounded-lg overflow-hidden mt-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-0">
-        <div class="md:col-span-1 p-4 md:p-6">
-          {mainImageUrl ? (
-            <div class="mb-4 shadow-md rounded-lg overflow-hidden bg-zinc-100 dark:bg-zinc-700 aspect-[4/3]">
-              <Image 
-                src={mainImageUrl} 
-                alt={`Main image of ${data.name}`}
-                width={640}
-                height={480}
-                format="webp"
-                quality={80}
-                class="w-full h-full object-contain transition-transform duration-300 ease-in-out hover:scale-105"
-              />
-            </div>
-          ) : (
-             <div class="w-full aspect-[4/3] bg-zinc-200 dark:bg-zinc-700 flex items-center justify-center rounded-lg mb-4">
-                <span class="text-zinc-500 dark:text-zinc-400">No Main Image</span>
-            </div>
-          )}
-          {otherImages.length > 0 && (
-            <div class="grid grid-cols-3 gap-2">
-              {otherImages.map((photo: Photo) => (
-                <div class="shadow-sm rounded-md overflow-hidden bg-zinc-100 dark:bg-zinc-700 aspect-square">
-                  <Image 
-                    src={photo.image_url} 
-                    alt={`Image of ${data.name}`}
-                    width={150}
-                    height={150}
-                    format="webp"
-                    quality={75}
-                    class="w-full h-full object-contain hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-        
-        <div class="md:col-span-2 p-4 md:p-6">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-4 mb-6 text-zinc-700 dark:text-zinc-300">
-            <div>
-              <strong class="block text-sm text-zinc-500 dark:text-zinc-400">Brand:</strong>
-              <span>{data.brand || "N/A"}</span>
-            </div>
-            {data.series && (
-              <div>
-                <strong class="block text-sm text-zinc-500 dark:text-zinc-400">Series:</strong>
-                <span>{data.series}</span>
-              </div>
-            )}
-            {data.model_year && (
-              <div>
-                <strong class="block text-sm text-zinc-500 dark:text-zinc-400">Model Year:</strong>
-                <span>{data.model_year}</span>
-              </div>
-            )}
-            <div>
-              <strong class="block text-sm text-zinc-500 dark:text-zinc-400">Scale:</strong>
-              <span>{data.scale || "N/A"}</span>
-            </div>
-            {data.status && (
-              <div>
-                <strong class="block text-sm text-zinc-500 dark:text-zinc-400">Status:</strong>
-                <span class="capitalize">{data.status.replace('_', ' ')}</span>
-              </div>
-            )}
+<Layout title={`${data.name} | The Garage`}>
+  <Header activeNav="diecasts" />
+  <main id="main-content" class="car-page">
+    <div class="car-gallery">
+      {
+        mainPhoto && (
+          <div class="car-main">
+            <Image src={mainPhoto.image_url} alt={data.name} width={900} height={1200} format="webp" quality={80} />
           </div>
+        )
+      }
+      {
+        otherPhotos.length > 0 && (
+          <div class="car-thumbs">
+            {otherPhotos.map(photo => (
+              <div class="car-thumb">
+                <Image src={photo.image_url} alt={`Another view of ${data.name}`} width={300} height={400} format="webp" quality={75} />
+              </div>
+            ))}
+          </div>
+        )
+      }
+    </div>
 
-          {data.tags && data.tags.length > 0 && (
-            <div class="mb-6">
-              <strong class="block text-sm text-zinc-500 dark:text-zinc-400 mb-2">Tags:</strong>
-              <ul class="flex flex-wrap gap-2">
-                {data.tags.map((tagString: string) => <Tag tag={tagString} size="sm" basePath="/diecasts/tags" />)}
-              </ul>
+    <div class="car-info">
+      <p class="eyebrow">{brandName(data.brand)}</p>
+      <h1 class="car-title">{data.name}</h1>
+      <dl class="car-specs">
+        {
+          specs.map(([label, value]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
             </div>
-          )}
-
-          {data.notes && (
-            <div class="mb-6 prose dark:prose-invert max-w-none prose-sm sm:prose-base">
-              <strong class="block text-sm text-zinc-500 dark:text-zinc-400 mb-1">Notes:</strong>
-              <div set:html={data.notes} /> 
-            </div>
-          )}
-        </div>
-      </div>
-    </article>
-  </Main>
+          ))
+        }
+      </dl>
+      {
+        data.tags.length > 0 && (
+          <ul class="mt-8 flex flex-wrap gap-2">
+            {data.tags.map(tag => (
+              <Tag tag={tag} basePath="/diecasts/tags" />
+            ))}
+          </ul>
+        )
+      }
+      {data.notes && <div class="car-notes prose" set:html={data.notes} />}
+      <a href="/diecasts/" class="ink-link mt-12 inline-block font-mono text-[0.8rem]">← Back to the garage</a>
+    </div>
+  </main>
   <Footer />
 </Layout>
 
 <style>
-  .object-contain {
-    object-fit: contain;
+  .car-page {
+    @apply mx-auto grid w-full max-w-5xl gap-10 px-5 pb-24 pt-12 sm:px-8 sm:pt-16 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16;
   }
-</style> 
+  .car-main {
+    @apply overflow-hidden rounded-[3px] bg-skin-card;
+  }
+  .car-main :global(img),
+  .car-thumb :global(img) {
+    @apply h-full w-full object-cover;
+  }
+  .car-main :global(img) {
+    aspect-ratio: 3 / 4;
+  }
+  .car-thumbs {
+    @apply mt-3 grid grid-cols-4 gap-3;
+  }
+  .car-thumb {
+    @apply aspect-[3/4] overflow-hidden rounded-[2px] bg-skin-card;
+  }
+  .car-info {
+    @apply lg:sticky lg:top-10 lg:self-start lg:pt-6;
+  }
+  .car-title {
+    @apply mt-3 text-[2.2rem] leading-[1.06] tracking-[-0.025em] sm:text-[2.9rem];
+    text-wrap: balance;
+  }
+  .car-specs {
+    @apply mt-10 border-t border-skin-line;
+  }
+  .car-specs div {
+    @apply flex items-baseline justify-between gap-6 border-b border-skin-line py-3;
+  }
+  .car-specs dt {
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.14em] text-skin-muted;
+  }
+  .car-specs dd {
+    @apply text-right capitalize;
+  }
+  .car-notes {
+    @apply mt-8;
+  }
+</style>

@@ -3,11 +3,10 @@ import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
 import Tag from "@components/Tag.astro";
-import Datetime from "@components/Datetime";
 import type { CollectionEntry } from "astro:content";
 import { slugifyStr } from "@utils/slugify";
 import ShareLinks from "@components/ShareLinks.astro";
-import { SITE } from "@config";
+import { LOCALE, SITE } from "@config";
 
 export interface Props {
   post: CollectionEntry<"blog">;
@@ -30,7 +29,7 @@ const {
 
 const ogImageUrl = typeof ogImage === "string" ? ogImage : ogImage?.src;
 const ogUrl = new URL(
-  ogImageUrl ?? `/${slugifyStr(title)}.png`,
+  ogImageUrl ?? `/${slugifyStr(title)}/index.png`,
   Astro.url.origin
 ).href;
 
@@ -57,135 +56,117 @@ const currentPostIndex = allPosts.findIndex(a => a.slug === post.data.slug);
 const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
 const nextPost =
   currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
+
+/* ========== Meta ========== */
+
+const isUpdated = modDatetime != null && modDatetime > pubDatetime;
+const shownDate = (isUpdated ? modDatetime : pubDatetime) as Date;
+const dateLabel = shownDate.toLocaleDateString(LOCALE.langTag, {
+  year: "numeric",
+  month: "long",
+  day: "numeric",
+});
+const words = (post.body ?? "").split(/\s+/).filter(Boolean).length;
+const readingMinutes = Math.max(1, Math.round(words / 230));
+// Older posts reuse their (long) opening paragraph as the description; only a real dek is shown.
+const showDek = description.length <= 200 && !(post.body ?? "").includes(description.slice(0, 40));
 ---
 
 <Layout {...layoutProps}>
-  <Header />
-
-  <div class="mx-auto flex w-full max-w-3xl justify-start px-2">
-    <button
-      class="focus-outline mb-2 mt-8 flex hover:opacity-75"
-      onclick="(() => (history.length === 1) ? window.location = '/' : history.back())()"
-    >
-      <svg xmlns="http://www.w3.org/2000/svg"
-        ><path
-          d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"
-        ></path>
-      </svg><span>Go back</span>
-    </button>
-  </div>
+  <Header activeNav="posts" />
   <main id="main-content">
-    <h1 transition:name={slugifyStr(title)} class="post-title inline-block">{title}</h1>
-    <Datetime
-      pubDatetime={pubDatetime}
-      modDatetime={modDatetime}
-      size="lg"
-      className="my-2"
-      editPost={editPost}
-      postId={post.id}
-    />
-    <article id="article" class="prose mx-auto mt-8 max-w-3xl">
-      <!-- post.body is HTML string -->
+    <header class="post-head">
+      <button
+        class="eyebrow back-link focus-outline"
+        onclick="(() => (history.length === 1) ? window.location = '/' : history.back())()"
+      >
+        ← Go back
+      </button>
+      <h1 transition:name={slugifyStr(title)} class="post-title">{title}</h1>
+      {showDek && <p class="post-dek">{description}</p>}
+      <p class="post-meta">
+        <span>{isUpdated ? "Updated " : ""}<time datetime={shownDate.toISOString()}>{dateLabel}</time></span>
+        <span aria-hidden="true">·</span>
+        <span>{readingMinutes} min read</span>
+      </p>
+    </header>
+
+    <article id="article" class="prose post-prose">
       <div set:html={post.rendered.html} />
     </article>
 
-    <ul class="my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} />)}
-    </ul>
-
-    <div
-      class="flex flex-col-reverse items-center justify-between gap-6 sm:flex-row-reverse sm:items-end sm:gap-4"
-    >
-      <button
-        id="back-to-top"
-        class="focus-outline whitespace-nowrap py-1 hover:opacity-75"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rotate-90">
-          <path
-            d="M13.293 6.293 7.586 12l5.707 5.707 1.414-1.414L10.414 12l4.293-4.293z"
-          ></path>
-        </svg>
-        <span>Back to Top</span>
-      </button>
-
-      <ShareLinks />
+    <div class="post-end">
+      <ul class="post-tags">
+        {tags.map(tag => <Tag tag={slugifyStr(tag)} />)}
+      </ul>
+      <div class="post-actions">
+        <ShareLinks />
+        <button id="back-to-top" class="eyebrow focus-outline hover:text-skin-accent">Back to top ↑</button>
+      </div>
     </div>
 
-    <hr class="my-6 border-dashed" />
-
-    <!-- Previous/Next Post Buttons -->
-    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+    <nav class="post-nav" aria-label="More posts">
       {
         prevPost && (
-          <a
-            href={`/${prevPost.slug}`}
-            class="flex w-full gap-1 hover:opacity-75"
-          >
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-left flex-none"
-            >
-              <>
-                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                <path d="M15 6l-6 6l6 6" />
-              </>
-            </svg>
-            <div>
-              <span>Previous Post</span>
-              <div class="text-sm text-skin-accent/85">{prevPost.title}</div>
-            </div>
+          <a href={`/${prevPost.slug}`} class="post-nav-link group">
+            <span class="eyebrow">← Previous</span>
+            <span class="post-nav-title">{prevPost.title}</span>
           </a>
         )
       }
       {
         nextPost && (
-          <a
-            href={`/${nextPost.slug}`}
-            class="flex w-full justify-end gap-1 text-right hover:opacity-75 sm:col-start-2"
-          >
-            <div>
-              <span>Next Post</span>
-              <div class="text-sm text-skin-accent/85">{nextPost.title}</div>
-            </div>
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              class="icon icon-tabler icons-tabler-outline icon-tabler-chevron-right flex-none"
-            >
-              <>
-                <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                <path d="M9 6l6 6l-6 6" />
-              </>
-            </svg>
+          <a href={`/${nextPost.slug}`} class="post-nav-link group sm:col-start-2 sm:text-right">
+            <span class="eyebrow">Next →</span>
+            <span class="post-nav-title">{nextPost.title}</span>
           </a>
         )
       }
-    </div>
+    </nav>
   </main>
   <Footer />
 </Layout>
 
 <style>
   main {
-    @apply mx-auto w-full max-w-3xl px-4 pb-12;
+    @apply mx-auto w-full max-w-[44rem] px-5 pb-20;
+  }
+  .post-head {
+    @apply pb-12 pt-12 sm:pb-16 sm:pt-20;
+  }
+  .back-link {
+    @apply block transition-colors hover:text-skin-accent;
   }
   .post-title {
-    @apply text-2xl font-semibold text-skin-accent;
+    @apply mt-8 inline-block text-[2.3rem] leading-[1.08] tracking-[-0.025em] sm:text-[3.3rem];
+    text-wrap: balance;
+  }
+  .post-dek {
+    @apply mt-6 text-[1.25rem] italic leading-relaxed text-skin-muted;
+  }
+  .post-meta {
+    @apply mt-8 flex flex-wrap gap-x-3 border-t border-skin-line pt-4 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted;
+  }
+  .post-prose {
+    @apply max-w-none;
+  }
+  .post-end {
+    @apply mt-16 flex flex-col gap-6 border-t border-skin-line pt-6;
+  }
+  .post-tags {
+    @apply flex flex-wrap gap-2;
+  }
+  .post-actions {
+    @apply flex flex-wrap items-center justify-between gap-4;
+  }
+  .post-nav {
+    @apply mt-16 grid gap-px border border-skin-line bg-skin-line sm:grid-cols-2;
+  }
+  .post-nav-link {
+    @apply flex flex-col gap-3 bg-skin-fill p-6 transition-colors hover:bg-skin-card/60;
+  }
+  .post-nav-title {
+    @apply font-display text-[1.3rem] leading-tight transition-colors group-hover:text-skin-accent;
   }
 </style>
 
@@ -196,11 +177,11 @@ const nextPost =
     // Create the main container div
     const progressContainer = document.createElement("div");
     progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-skin-fill";
+      "progress-container fixed top-0 z-10 h-[2px] w-full";
 
     // Create the progress bar div
     const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-skin-accent";
+    progressBar.className = "progress-bar h-[2px] w-0 bg-skin-accent";
     progressBar.id = "myBar";
 
     // Append the progress bar to the progress container
@@ -241,7 +222,7 @@ const nextPost =
       heading.classList.add("group");
       const link = document.createElement("a");
       link.className =
-        "heading-link ml-2 opacity-0 group-hover:opacity-100 focus:opacity-100";
+        "heading-link ml-2 font-mono text-[0.6em] text-skin-accent no-underline opacity-0 group-hover:opacity-100 focus:opacity-100";
       link.href = "#" + heading.id;
 
       const span = document.createElement("span");
@@ -265,7 +246,7 @@ const nextPost =
 
       const copyButton = document.createElement("button");
       copyButton.className =
-        "copy-code absolute right-3 -top-3 rounded bg-skin-card px-2 py-1 text-xs leading-4 text-skin-base font-medium";
+        "copy-code absolute right-3 -top-3 rounded-sm border border-skin-line bg-skin-fill px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider leading-4 text-skin-muted hover:text-skin-accent";
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);

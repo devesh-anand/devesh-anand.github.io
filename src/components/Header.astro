@@ -1,224 +1,169 @@
 ---
-import { LOGO_IMAGE, SITE } from "@config";
-import Hr from "./Hr.astro";
-import LinkButton from "./LinkButton.astro";
+import { SITE } from "@config";
 
 export interface Props {
-  activeNav?: "posts" | "archives" | "tags" | "about" | "search" | "contact";
+  activeNav?:
+    | "posts"
+    | "archives"
+    | "tags"
+    | "about"
+    | "search"
+    | "contact"
+    | "diecasts"
+    | "music"
+    | "gaming";
 }
 
 const { activeNav } = Astro.props;
+
+const links = [
+  { href: "/posts/", label: "writing", key: "posts" },
+  { href: "/about/", label: "about", key: "about" },
+  { href: "/diecasts/", label: "garage", key: "diecasts" },
+  { href: "/music/", label: "music", key: "music" },
+  { href: "/gaming/", label: "gaming", key: "gaming" },
+  { href: "/contact/", label: "contact", key: "contact" },
+];
 ---
 
 <header>
   <a id="skip-to-content" href="#main-content">Skip to content</a>
-  <div class="nav-container">
-    <div class="top-nav-wrap">
-      <a href="/" class="logo whitespace-nowrap">
-        {
-          LOGO_IMAGE.enable ? (
-            <img
-              src={`/assets/${LOGO_IMAGE.svg ? "logo.svg" : "logo.png"}`}
-              alt={SITE.title}
-              width={LOGO_IMAGE.width}
-              height={LOGO_IMAGE.height}
-            />
-          ) : (
-            SITE.title
-          )
-        }
-      </a>
-      <nav id="nav-menu">
-        <button
-          class="hamburger-menu focus-outline"
-          aria-label="Open Menu"
-          aria-expanded="false"
-          aria-controls="menu-items"
+  <div class="wrap nav-container">
+    <a href="/" class="wordmark" aria-label={`${SITE.title}, home`}>
+      <span class="wordmark-name">deve</span><span class="wordmark-ext">.sh</span>
+    </a>
+    <nav id="nav-menu">
+      <button
+        class="hamburger-menu focus-outline"
+        aria-label="Open Menu"
+        aria-expanded="false"
+        aria-controls="menu-items"
+      >
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.5"
+          stroke-linecap="round"
+          class="menu-icon"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            class="menu-icon"
+          <line x1="4" y1="9" x2="20" y2="9" class="line"></line>
+          <line x1="8" y1="15" x2="20" y2="15" class="line"></line>
+          <line x1="18" y1="6" x2="6" y2="18" class="close"></line>
+          <line x1="6" y1="6" x2="18" y2="18" class="close"></line>
+        </svg>
+      </button>
+      <ul id="menu-items" class="display-none sm:flex">
+        {
+          links.map(link => (
+            <li>
+              <a
+                href={link.href}
+                class:list={["nav-link", { active: activeNav === link.key }]}
+                aria-current={activeNav === link.key ? "page" : undefined}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))
+        }
+        <li class="nav-icons">
+          <a
+            href="/search/"
+            class:list={["icon-btn", { active: activeNav === "search" }]}
+            aria-label="Search"
+            title="Search"
           >
-            <line x1="7" y1="12" x2="21" y2="12" class="line"></line>
-            <line x1="3" y1="6" x2="21" y2="6" class="line"></line>
-            <line x1="12" y1="18" x2="21" y2="18" class="line"></line>
-            <line x1="18" y1="6" x2="6" y2="18" class="close"></line>
-            <line x1="6" y1="6" x2="18" y2="18" class="close"></line>
-          </svg>
-        </button>
-        <ul id="menu-items" class="display-none sm:flex">
-          <li>
-            <a href="/posts" class={activeNav === "posts" ? "active" : ""}>
-              Posts
-            </a>
-          </li>
-          <li>
-            <a href="/about/" class={activeNav === "about" ? "active" : ""}>
-              About
-            </a>
-          </li>
-          <li>
-            <a href="/contact/" class={activeNav === "contact" ? "active" : ""}>
-              Contact
-            </a>
-          </li>
-          <li class="relative group">
-            <button class="focus-outline" aria-expanded="false" aria-controls="more-dropdown-items">
-              More...
-            </button>
-            <ul id="more-dropdown-items" class="absolute hidden bg-skin-fill shadow-md rounded-md py-1 mt-1 w-full z-20 right-0 sm:left-0 flex flex-col items-center">
-              <li><a href="/diecasts" class="block px-4 py-2 text-sm hover:bg-skin-accent hover:text-skin-inverted">Diecasts</a></li>
-              <li><a href="/music" class="block px-4 py-2 text-sm hover:bg-skin-accent hover:text-skin-inverted">Music</a></li>
-              <li><a href="/gaming" class="block px-4 py-2 text-sm hover:bg-skin-accent hover:text-skin-inverted">Gaming</a></li>
-              {/* Add more links here as needed */}
-            </ul>
-          </li>
-          {
-            SITE.showArchives && (
-              <li>
-                <LinkButton
-                  href="/archives/"
-                  className={`focus-outline flex justify-center p-3 sm:p-1`}
-                  ariaLabel="archives"
-                  title="Archives"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    class:list={[
-                      "icon icon-tabler icons-tabler-outline !hidden sm:!inline-block",
-                      activeNav === "archives" && "!stroke-skin-accent",
-                    ]}
-                  >
-                    <>
-                      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-                      <path d="M3 4m0 2a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v0a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2z" />
-                      <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-10" />
-                      <path d="M10 12l4 0" />
-                    </>
-                  </svg>
-                  <span
-                    class:list={[
-                      "sm:sr-only",
-                      activeNav === "archives" && "active",
-                    ]}
-                  >
-                    Archives
-                  </span>
-                </LinkButton>
-              </li>
-            )
-          }
-          <li>
-            <LinkButton
-              href="/search/"
-              className={`focus-outline p-3 sm:p-1 ${
-                activeNav === "search" ? "active" : ""
-              } flex`}
-              ariaLabel="search"
-              title="Search"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="scale-125 sm:scale-100"
-                ><path
-                  d="M19.023 16.977a35.13 35.13 0 0 1-1.367-1.384c-.372-.378-.596-.653-.596-.653l-2.8-1.337A6.962 6.962 0 0 0 16 9c0-3.859-3.14-7-7-7S2 5.141 2 9s3.14 7 7 7c1.763 0 3.37-.66 4.603-1.739l1.337 2.8s.275.224.653.596c.387.363.896.854 1.384 1.367l1.358 1.392.604.646 2.121-2.121-.646-.604c-.379-.372-.885-.866-1.391-1.36zM9 14c-2.757 0-5-2.243-5-5s2.243-5 5-5 5 2.243 5 5-2.243 5-5 5z"
-                ></path>
-              </svg>
-              <span class="sr-only">Search</span>
-            </LinkButton>
-          </li>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+              <path
+                d="M10.5 3a7.5 7.5 0 0 1 5.96 12.05l4.25 4.24-1.42 1.42-4.24-4.25A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z"
+              ></path>
+            </svg>
+          </a>
           {
             SITE.lightAndDarkMode && (
-              <li>
-                <button
-                  id="theme-btn"
-                  class="focus-outline"
-                  title="Toggles light & dark"
-                  aria-label="auto"
-                  aria-live="polite"
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" id="moon-svg">
-                    <path d="M20.742 13.045a8.088 8.088 0 0 1-2.077.271c-2.135 0-4.14-.83-5.646-2.336a8.025 8.025 0 0 1-2.064-7.723A1 1 0 0 0 9.73 2.034a10.014 10.014 0 0 0-4.489 2.582c-3.898 3.898-3.898 10.243 0 14.143a9.937 9.937 0 0 0 7.072 2.93 9.93 9.93 0 0 0 7.07-2.929 10.007 10.007 0 0 0 2.583-4.491 1.001 1.001 0 0 0-1.224-1.224zm-2.772 4.301a7.947 7.947 0 0 1-5.656 2.343 7.953 7.953 0 0 1-5.658-2.344c-3.118-3.119-3.118-8.195 0-11.314a7.923 7.923 0 0 1 2.06-1.483 10.027 10.027 0 0 0 2.89 7.848 9.972 9.972 0 0 0 7.848 2.891 8.036 8.036 0 0 1-1.484 2.059z" />
-                  </svg>
-                  <svg xmlns="http://www.w3.org/2000/svg" id="sun-svg">
-                    <path d="M6.993 12c0 2.761 2.246 5.007 5.007 5.007s5.007-2.246 5.007-5.007S14.761 6.993 12 6.993 6.993 9.239 6.993 12zM12 8.993c1.658 0 3.007 1.349 3.007 3.007S13.658 15.007 12 15.007 8.993 13.658 8.993 12 10.342 8.993 12 8.993zM10.998 19h2v3h-2zm0-17h2v3h-2zm-9 9h3v2h-3zm17 0h3v2h-3zM4.219 18.363l2.12-2.122 1.415 1.414-2.12 2.122zM16.24 6.344l2.122-2.122 1.414 1.414-2.122 2.122zM6.342 7.759 4.22 5.637l1.415-1.414 2.12 2.122zm13.434 10.605-1.414 1.414-2.122-2.122 1.414-1.414z" />
-                  </svg>
-                </button>
-              </li>
+              <button
+                id="theme-btn"
+                class="icon-btn focus-outline"
+                title="Toggle light & dark"
+                aria-label="auto"
+                aria-live="polite"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" id="moon-svg" viewBox="0 0 24 24">
+                  <path d="M20.742 13.045a8.088 8.088 0 0 1-2.077.271c-2.135 0-4.14-.83-5.646-2.336a8.025 8.025 0 0 1-2.064-7.723A1 1 0 0 0 9.73 2.034a10.014 10.014 0 0 0-4.489 2.582c-3.898 3.898-3.898 10.243 0 14.143a9.937 9.937 0 0 0 7.072 2.93 9.93 9.93 0 0 0 7.07-2.929 10.007 10.007 0 0 0 2.583-4.491 1.001 1.001 0 0 0-1.224-1.224zm-2.772 4.301a7.947 7.947 0 0 1-5.656 2.343 7.953 7.953 0 0 1-5.658-2.344c-3.118-3.119-3.118-8.195 0-11.314a7.923 7.923 0 0 1 2.06-1.483 10.027 10.027 0 0 0 2.89 7.848 9.972 9.972 0 0 0 7.848 2.891 8.036 8.036 0 0 1-1.484 2.059z" />
+                </svg>
+                <svg xmlns="http://www.w3.org/2000/svg" id="sun-svg" viewBox="0 0 24 24">
+                  <path d="M6.993 12c0 2.761 2.246 5.007 5.007 5.007s5.007-2.246 5.007-5.007S14.761 6.993 12 6.993 6.993 9.239 6.993 12zM12 8.993c1.658 0 3.007 1.349 3.007 3.007S13.658 15.007 12 15.007 8.993 13.658 8.993 12 10.342 8.993 12 8.993zM10.998 19h2v3h-2zm0-17h2v3h-2zm-9 9h3v2h-3zm17 0h3v2h-3zM4.219 18.363l2.12-2.122 1.415 1.414-2.12 2.122zM16.24 6.344l2.122-2.122 1.414 1.414-2.122 2.122zM6.342 7.759 4.22 5.637l1.415-1.414 2.12 2.122zm13.434 10.605-1.414 1.414-2.122-2.122 1.414-1.414z" />
+                </svg>
+              </button>
             )
           }
-        </ul>
-      </nav>
-    </div>
+        </li>
+      </ul>
+    </nav>
   </div>
-  <Hr />
 </header>
 
 <style>
+  header {
+    @apply border-b border-skin-line;
+  }
   #skip-to-content {
-    @apply absolute -top-full left-16 z-50 bg-skin-accent px-3 py-2 text-skin-inverted transition-all focus:top-4;
+    @apply absolute -top-full left-16 z-50 bg-skin-accent px-3 py-2 font-mono text-sm text-skin-inverted transition-all focus:top-4;
   }
   .nav-container {
-    @apply mx-auto flex max-w-3xl flex-col items-center justify-between sm:flex-row;
+    @apply relative flex flex-wrap items-center justify-between py-5 sm:py-7;
   }
-  .top-nav-wrap {
-    @apply relative flex w-full items-start justify-between p-4 sm:items-center sm:py-8;
+  .wordmark {
+    @apply flex items-baseline leading-none;
   }
-  .logo {
-    @apply absolute py-1 text-xl font-semibold sm:static sm:text-2xl;
+  .wordmark-name {
+    @apply font-display text-[1.85rem] italic tracking-[-0.02em];
   }
-  .hamburger-menu {
-    @apply self-end p-2 sm:hidden;
+  .wordmark-ext {
+    @apply ml-[1px] font-mono text-[0.95rem] text-skin-accent transition-transform duration-300;
   }
-  .hamburger-menu svg {
-    @apply h-6 w-6 scale-125 fill-skin-base;
+  .wordmark:hover .wordmark-ext {
+    @apply translate-x-0.5;
   }
 
   nav {
-    @apply flex w-full flex-col items-center sm:ml-2 sm:flex-row sm:justify-end sm:space-x-4 sm:py-0;
+    @apply flex flex-col items-end sm:flex-row sm:items-center;
   }
-  nav ul {
-    @apply mt-4 grid w-44 grid-cols-2 grid-rows-4 gap-x-2 gap-y-2 sm:ml-0 sm:mt-0 sm:w-auto sm:gap-x-5 sm:gap-y-0;
+  .hamburger-menu {
+    @apply p-1 sm:hidden;
   }
-  nav ul li {
-    @apply col-span-2 flex items-center justify-center;
+  .hamburger-menu svg {
+    @apply h-7 w-7 fill-none;
   }
-  nav ul li a {
-    @apply w-full px-4 py-3 text-center font-medium hover:text-skin-accent sm:my-0 sm:px-2 sm:py-1;
+  #menu-items {
+    @apply absolute right-5 top-full z-40 mt-px w-48 flex-col gap-1 border border-skin-line bg-skin-fill p-3 sm:static sm:mt-0 sm:w-auto sm:flex-row sm:items-center sm:gap-6 sm:border-0 sm:bg-transparent sm:p-0;
   }
-  nav ul li:nth-last-child(2) a {
-    @apply w-auto;
+  #menu-items:not(.display-none) {
+    @apply flex;
   }
-  nav ul li:nth-last-child(1),
-  nav ul li:nth-last-child(2) {
-    @apply col-span-1;
+  .nav-link {
+    @apply relative block py-1.5 font-mono text-[0.8rem] lowercase tracking-wide text-skin-muted transition-colors hover:text-skin-base sm:py-0;
   }
-  nav .active {
-    @apply underline decoration-wavy decoration-2 underline-offset-4;
+  .nav-link.active {
+    @apply text-skin-base;
   }
-  nav a.active svg {
+  .nav-link.active::before {
+    content: "";
+    @apply absolute -left-3 top-1/2 h-1 w-1 -translate-y-1/2 rounded-full bg-skin-accent sm:-top-2.5 sm:left-1/2 sm:-translate-x-1/2 sm:translate-y-0;
+  }
+  .nav-icons {
+    @apply mt-2 flex items-center gap-3 border-t border-skin-line pt-3 sm:ml-2 sm:mt-0 sm:border-0 sm:pt-0;
+  }
+  .icon-btn svg {
+    @apply h-[1.1rem] w-[1.1rem] fill-skin-muted transition-all hover:fill-skin-accent;
+  }
+  .icon-btn.active svg {
     @apply fill-skin-accent;
   }
-
-  nav button {
-    @apply p-1;
-  }
-  nav button svg {
-    @apply h-6 w-6 fill-skin-base hover:fill-skin-accent;
-  }
-  #theme-btn {
-    @apply p-3 sm:p-1;
-  }
   #theme-btn svg {
-    @apply scale-125 hover:rotate-12 sm:scale-100;
+    @apply hover:rotate-12;
   }
 
   .menu-icon line {
@@ -233,32 +178,10 @@ const { activeNav } = Astro.props;
   .menu-icon.is-active .close {
     @apply opacity-100;
   }
-
-  /* Styles for the 'More...' dropdown */
-  nav ul li.relative > button {
-    @apply w-full px-4 py-3 text-center font-medium hover:text-skin-accent sm:my-0 sm:px-2 sm:py-1;
-  }
-
-  nav ul li.relative > button.active { /* Assuming you might want an active state for the button itself */
-    @apply underline decoration-wavy decoration-2 underline-offset-4;
-  }
-
-  #more-dropdown-items li a {
-    @apply w-full px-4 py-2 block; 
-  }
-
-  #more-dropdown-items li a:hover {
-    @apply bg-skin-accent text-skin-inverted;
-  }
-
-  #more-dropdown-items {
-    z-index: 20; 
-  }
 </style>
 
 <script>
   function toggleNav() {
-    // Toggle menu
     const menuBtn = document.querySelector(".hamburger-menu");
     const menuIcon = document.querySelector(".menu-icon");
     const menuItems = document.querySelector("#menu-items");
@@ -279,29 +202,4 @@ const { activeNav } = Astro.props;
 
   // Runs on view transitions navigation
   document.addEventListener("astro:after-swap", toggleNav);
-
-  function toggleDropdown() {
-    const dropdownBtn = document.querySelector(".relative.group > button");
-    const dropdownItems = document.querySelector("#more-dropdown-items");
-
-    if (dropdownBtn && dropdownItems) {
-      dropdownBtn.addEventListener("click", (event) => {
-        event.stopPropagation(); // Prevent event from bubbling up to document click listener
-        const isExpanded = dropdownBtn.getAttribute("aria-expanded") === "true";
-        dropdownBtn.setAttribute("aria-expanded", !isExpanded ? "true" : "false");
-        dropdownItems.classList.toggle("hidden");
-      });
-
-      // Close dropdown if clicked outside
-      document.addEventListener("click", (event) => {
-        if (!dropdownBtn.contains(event.target as Node) && !dropdownItems.contains(event.target as Node)) {
-          dropdownBtn.setAttribute("aria-expanded", "false");
-          dropdownItems.classList.add("hidden");
-        }
-      });
-    }
-  }
-
-  toggleDropdown();
-  document.addEventListener("astro:after-swap", toggleDropdown);
 </script>

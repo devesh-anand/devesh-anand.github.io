@@ -1,5 +1,5 @@
 import { slugifyStr } from "@utils/slugify";
-import Datetime from "./Datetime";
+import { LOCALE } from "@config";
 import type { CollectionEntry } from "astro:content";
 
 export interface Props {
@@ -9,34 +9,37 @@ export interface Props {
 }
 
 export default function Card({ href, frontmatter, secHeading = true }: Props) {
-  const { title, pubDatetime, modDatetime, description } = frontmatter;
+  const { title, pubDatetime, modDatetime, description, featured } = frontmatter;
 
   const headerProps = {
     style: { viewTransitionName: slugifyStr(title) },
-    className: "text-lg font-medium decoration-dashed hover:underline",
+    className: "card-title",
   };
 
   // check if diecasts object, if yes, append /diecasts
   const link = frontmatter.scale ? `/diecasts${href}` : `${href}`;
 
+  const date = pubDatetime
+    ? new Date(modDatetime && modDatetime > pubDatetime ? modDatetime : pubDatetime)
+    : null;
+
   return (
-    <li className="my-6">
-      <a
-        href={link}
-        className="inline-block text-lg font-medium text-skin-accent decoration-dashed underline-offset-4 focus-visible:no-underline focus-visible:underline-offset-0"
-      >
-        {secHeading ? (
-          <h2 {...headerProps}>{title}</h2>
-        ) : (
-          <h3 {...headerProps}>{title}</h3>
+    <li className="card">
+      <a href={link} className="card-link group">
+        {date && (
+          <time className="card-date" dateTime={date.toISOString()}>
+            {date.toLocaleDateString(LOCALE.langTag, { month: "short", year: "numeric" })}
+          </time>
         )}
+        <span className="card-body">
+          {secHeading ? <h2 {...headerProps}>{title}</h2> : <h3 {...headerProps}>{title}</h3>}
+          {description && <p className="card-desc">{description}</p>}
+          {featured && <span className="card-flag">featured</span>}
+        </span>
+        <span className="card-arrow" aria-hidden="true">
+          →
+        </span>
       </a>
-      {
-        pubDatetime && (
-          <Datetime pubDatetime={pubDatetime} modDatetime={modDatetime} className="mt-1" />
-        )
-      }
-      <p className="mt-2 leading-7">{description}</p>
     </li>
   );
 }

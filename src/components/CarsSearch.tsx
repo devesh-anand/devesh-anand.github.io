@@ -124,7 +124,7 @@ export default function CarsSearch({ searchList, onSearchUpdate }: Props) {
           <span className="sr-only">Search Cars</span>
         </span>
         <input
-          className="block w-full rounded border border-skin-fill/40 bg-skin-fill py-3 pl-10 pr-3 placeholder:italic focus:border-skin-accent focus:outline-none"
+          className="search-input"
           placeholder="Search by name, brand, series..." // Updated placeholder
           type="text"
           name="search"

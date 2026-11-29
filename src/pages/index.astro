@@ -3,157 +3,488 @@ import { getCollection } from "astro:content";
 import Layout from "@layouts/Layout.astro";
 import Header from "@components/Header.astro";
 import Footer from "@components/Footer.astro";
-import LinkButton from "@components/LinkButton.astro";
-import Hr from "@components/Hr.astro";
 import Card from "@components/Card";
-import Socials from "@components/Socials.astro";
 import getSortedPosts from "@utils/getSortedPosts";
-import { SITE, SOCIALS } from "@config";
+import { getGenshinProfile } from "@utils/genshin";
 
 const posts = await getCollection("blog");
+const cars = await getCollection("cars");
+const genshin = await getGenshinProfile();
 
 const sortedPosts = getSortedPosts(posts);
-const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured && !data.old);
+const homePosts = sortedPosts.filter(({ data }) => !data.old).slice(0, 5);
 
-const socialCount = SOCIALS.filter(social => social.active).length;
+/* ===== Three cars for the garage tile ===== */
+const pick = ["2020-koenigsegg-jesko-hotwheels", "mclaren-f1-hw-premium-hotwheels", "kool-kombi-hotwheels"];
+const mainPhoto = (car: (typeof cars)[number]) =>
+  (car.data.photo_gallery.find(p => p.is_main) ?? car.data.photo_gallery[0]).image_url;
+const garage = pick
+  .map(slug => cars.find(car => car.slug === slug))
+  .filter(car => car !== undefined)
+  .map(car => ({ name: car.data.name, src: mainPhoto(car) }));
+
+type Highlight = { title: string; note: string; tags: string };
+type Role = { period: string; title: string; org: string; current?: boolean; summary: string; highlights: Highlight[] };
+const roles: Role[] = [
+  {
+    period: "2025 — now",
+    title: "Senior Software Engineer",
+    org: "Refold.ai",
+    current: true,
+    summary:
+      "Moved workflow execution onto a new Go and Temporal engine, then kept it upright: admission, isolation, storage, and the failures that only show at scale. Alongside it, the identity and security layer customers sign in through.",
+    highlights: [
+      {
+        title: "A new execution engine on Go and Temporal",
+        note: "Moved the workflow runtime off the legacy Node.js engine, with a Pebble and Raft store for run state, gRPC bridges, a per-org rollout switch, and a benchmarking harness to prove parity before each customer moved.",
+        tags: "go · temporal · migration",
+      },
+      {
+        title: "Execution admission in front of Temporal",
+        note: "After a burst flooded the engine, I moved admission ahead of it: one atomic Redis call reserves the workspace and per-account slots, and over-limit runs wait in their queue instead of inside Temporal.",
+        tags: "concurrency · redis · bullmq",
+      },
+      {
+        title: "An OAuth 2.0 authorization server",
+        note: "Short-lived client-credentials tokens signed with private_key_jwt and limited to one linked account, then the authorization code flow with PKCE, so people connect Claude to Refold by signing in instead of pasting tokens.",
+        tags: "oauth · mcp · identity",
+      },
+      {
+        title: "Enterprise sign-in and provisioning",
+        note: "Per-org OIDC single sign-on, SCIM 2.0 and just-in-time provisioning, with identity-provider groups mapped to roles.",
+        tags: "sso · scim · rbac",
+      },
+      {
+        title: "Tenant isolation, end to end",
+        note: "A fresh V8 isolate for every customer script, internal traffic moved from HTTP to gRPC, and tenant checks on every path that starts or continues a run.",
+        tags: "security · isolation · grpc",
+      },
+      {
+        title: "Archival and storage accounting",
+        note: "Byte-exact storage accounting per execution, and archival out of the engine's embedded store fast enough to keep up with live traffic, driven by a per-org quota.",
+        tags: "pebble · storage",
+      },
+      {
+        title: "Root-causing the quiet failures",
+        note: "Loops that lost items while every batch reported success, lock releases that retried until the pods ran out of memory, a worker-thread leak, and a database stall that stranded runs for good.",
+        tags: "rca · go · node.js",
+      },
+    ],
+  },
+  {
+    period: "May 2023 — 2025",
+    title: "Founding Software Engineer",
+    org: "Cobalt, now Refold.ai",
+    summary:
+      "One of the first engineers. I built much of the integration and workflow platform the company still runs on, from the connector engine to the public API.",
+    highlights: [
+      {
+        title: "A schema-driven connector engine",
+        note: "Each app became an OpenAPI document with a few extensions for auth, base URLs and caching, instead of hand-written code in three services. Teammates started adding apps by writing a spec; the platform now connects to more than 200.",
+        tags: "integrations · openapi",
+      },
+      {
+        title: "The workflow platform's building blocks",
+        note: "Draft and publish versioning, the sub-flow node, Tables and Datarefs for state, reusable functions, and import and export of whole workflows, workspaces and orgs.",
+        tags: "workflows · mongodb",
+      },
+      {
+        title: "A public API customers build on",
+        note: "REST APIs for linked accounts, events and executions with one error format and request IDs, branded hosted connect links, and signed outbound webhooks.",
+        tags: "public api · webhooks",
+      },
+      {
+        title: "Incremental sync",
+        note: "A watermark-based primitive that pulls only what changed since the last run, with a lock so two polls never overlap.",
+        tags: "sync · redis",
+      },
+      {
+        title: "Audit, retention and metering",
+        note: "Encrypted payloads in audit logs, an audit trail across services, per-org retention, and usage metering rebuilt as a per-workflow ledger.",
+        tags: "audit · security",
+      },
+      {
+        title: "Dozens of connectors",
+        note: "Salesforce, HubSpot, Slack, NetSuite, Shopify, Greenhouse, Pipedrive and more: their triggers, their webhooks, and the auth quirks each one brings.",
+        tags: "connectors · oauth",
+      },
+    ],
+  },
+  {
+    period: "Jun — Dec 2022",
+    title: "Full-stack Development Intern",
+    org: "itmtb Technologies",
+    summary:
+      "Redesigned itmtb.com in Next.js and Tailwind, and built the backend for a health-tech MVP: patients and doctors, appointments, reports on AWS, and Razorpay payments and subscriptions.",
+    highlights: [],
+  },
+];
 ---
 
 <Layout>
   <Header />
   <main id="main-content">
-    <section id="hero">
-      <h1>Hi, I'm Devesh.</h1>
-      <a
-        target="_blank"
-        href="/rss.xml"
-        class="rss-link"
-        aria-label="rss feed"
-        title="RSS Feed"
-      >
-        <svg xmlns="http://www.w3.org/2000/svg" class="rss-icon"
-          ><path
-            d="M19 20.001C19 11.729 12.271 5 4 5v2c7.168 0 13 5.832 13 13.001h2z"
-          ></path><path
-            d="M12 20.001h2C14 14.486 9.514 10 4 10v2c4.411 0 8 3.589 8 8.001z"
-          ></path><circle cx="6" cy="18" r="2"></circle>
-        </svg>
-        <span class="sr-only">RSS Feed</span>
-      </a>
-
-      <div class="prose max-w-none">
-        <p>
-          I'm a backend and distributed systems engineer currently building workflow orchestration and integration infrastructure at <a href="https://www.refold.ai/" target="_blank" class="underline decoration-dashed underline-offset-4 hover:text-skin-accent">Refold.ai</a>, scaling execution pipelines that process over a million workflow executions a day.
+    <!-- ===== Hero ===== -->
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <p class="eyebrow reveal !normal-case !tracking-[0.04em]">#!/usr/bin/env devesh</p>
+        <h1 class="hero-title reveal" style="--d: 80ms">
+          Engineer by profession, <em>artist</em> by&nbsp;heart.
+        </h1>
+        <p class="hero-lead reveal" style="--d: 160ms">
+          I'm Devesh, a backend and distributed systems engineer. At
+          <a href="https://www.refold.ai/" target="_blank" rel="noopener" class="ink-link text-skin-accent">Refold.ai</a>
+          I build workflow orchestration and integration infrastructure: the engine under more than a million
+          workflow runs a day. Away from the terminal there is writing, music, philosophy, a shelf of 1:64
+          diecasts, CS2, and far too much Genshin Impact.
         </p>
-
-        <p>
-          Over the last few years, I've worked on large-scale workflow engines, multi-tenant systems, integration platforms, and distributed execution infrastructure, primarily in Go and Node.js, with Temporal, Kubernetes, and PostgreSQL.
-        </p>
-
-        <p>
-          Outside engineering, I enjoy writing, gaming, music, philosophy, and building small tools.
-        </p>
+        <div class="hero-links reveal" style="--d: 240ms">
+          <a href="#writing" class="ink-link">Read the writing ↓</a>
+          <a href="/about/" class="ink-link">More about me →</a>
+        </div>
       </div>
 
-      {
-        // only display if at least one social link is enabled
-        socialCount > 0 && (
-          <div class="social-wrapper">
-            <div class="social-links">Social Links:</div>
-            <Socials />
-          </div>
-        )
-      }
+    </div>
+
+    <!-- ===== 01 Writing ===== -->
+    <section id="writing" class="wrap home-section">
+      <header class="section-head">
+        <span class="eyebrow">01</span>
+        <h2>Writing</h2>
+        <p>On software, and on being a person. Some of it from 2020, when I mostly wrote about the second.</p>
+      </header>
+      <div>
+        <ul>
+          {homePosts.map(({ data }) => <Card href={`/${data.slug}`} frontmatter={data} secHeading={false} />)}
+        </ul>
+        <div class="section-more">
+          <a href="/posts/" class="ink-link">All {sortedPosts.length} posts →</a>
+          <a href="/archives/" class="ink-link">Archive</a>
+          <a href="/rss.xml" class="ink-link">RSS</a>
+        </div>
+      </div>
     </section>
 
-    <Hr />
+    <!-- ===== 02 Work ===== -->
+    <section id="work" class="wrap home-section">
+      <header class="section-head">
+        <span class="eyebrow">02</span>
+        <h2>Work</h2>
+        <p>Refold.ai (formerly Cobalt), since May 2023. Go, Node.js and TypeScript on Temporal, Kubernetes, PostgreSQL and Redis.</p>
+      </header>
+      <div>
+        <p class="work-intro">
+          I work on the parts you only notice when they fail: a workflow engine that has to remember where it was after a crash, the queues in
+          front of it, the connectors behind it, and the identity layer that keeps one tenant out of another's data.
+        </p>
+        <ol class="roles">
+          {
+            roles.map(role => (
+              <li class:list={["role", { current: role.current }]}>
+                <p class="role-period">{role.period}</p>
+                <h3 class="role-title">{role.title}</h3>
+                <p class="role-org">{role.org}</p>
+                <p class="role-summary">{role.summary}</p>
+                {role.highlights.length > 0 && (
+                  <ol class="work-list">
+                    {role.highlights.map((item, i) => (
+                      <li>
+                        <span class="work-num">{String(i + 1).padStart(2, "0")}</span>
+                        <div>
+                          <h4 class="work-title">{item.title}</h4>
+                          <p class="work-note">{item.note}</p>
+                          <p class="work-tags">{item.tags}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
 
-    {
-      featuredPosts.length > 0 && (
-        <>
-          <section id="featured">
-            <h2>Featured</h2>
-            <ul>
-              {featuredPosts.map(({ data }) => (
-                <Card
-                  href={`/${data.slug}`}
-                  frontmatter={data}
-                  secHeading={false}
-                />
-              ))}
-            </ul>
-          </section>
-          {recentPosts.length > 0 && <Hr />}
-        </>
-      )
-    }
+    <!-- ===== 03 Off the clock ===== -->
+    <section id="elsewhere" class="wrap home-section">
+      <header class="section-head">
+        <span class="eyebrow">03</span>
+        <h2>Off the clock</h2>
+        <p>The artist-by-heart half.</p>
+      </header>
+      <div class="tiles">
+        <a href="/gaming/" class="tile tile-gaming group">
+          <div class="crosshair" aria-hidden="true"><span></span></div>
+          <div class="tile-text">
+            <span class="eyebrow">Gaming</span>
+            <span class="tile-title">Counter-Strike, and lately a lot of Teyvat.</span>
+            {
+              genshin && (
+                <>
+                  <span class="tile-desc">I collect Archons, and I'm waiting on the Tsaritsa.</span>
+                  <span class="party">
+                    <span class="party-faces" aria-hidden="true">
+                      {genshin.archons.map(({ character }) =>
+                        character ? (
+                          <img src={character.icon} alt="" width="40" height="40" loading="lazy" decoding="async" />
+                        ) : (
+                          <span class="party-seat">?</span>
+                        )
+                      )}
+                    </span>
+                    <span class="party-meta">{`AR ${genshin.adventureRank}`}</span>
+                  </span>
+                </>
+              )
+            }
+          </div>
+        </a>
 
-    {
-      recentPosts.length > 0 && (
-        <section id="recent-posts">
-          <h2>Recent Posts</h2>
-          <ul>
-            {recentPosts.map(
-              ({ data }, index) =>
-                index < SITE.postPerIndex && (
-                  <Card
-                    href={`/${data.slug}`}
-                    frontmatter={data}
-                    secHeading={false}
-                  />
-                )
-            )}
-          </ul>
-        </section>
-      )
-    }
+        <a href="/diecasts/" class="tile tile-garage group">
+          <div class="garage-stack" aria-hidden="true">
+            {
+              garage.map((car, i) => (
+                <img src={car.src} alt="" width="300" height="400" loading="lazy" decoding="async" style={`--i: ${i}`} />
+              ))
+            }
+          </div>
+          <div class="tile-text">
+            <span class="eyebrow">The garage</span>
+            <span class="tile-title">{cars.length} cars, all 1:64.</span>
+            <span class="tile-desc">Hot Wheels, MiniGT and Majorette, mostly still on their cards.</span>
+          </div>
+        </a>
 
-    <div class="all-posts-btn-wrapper">
-      <LinkButton href="/posts/">
-        All Posts
-        <svg xmlns="http://www.w3.org/2000/svg"
-          ><path
-            d="m11.293 17.293 1.414 1.414L19.414 12l-6.707-6.707-1.414 1.414L15.586 11H6v2h9.586z"
-          ></path>
-        </svg>
-      </LinkButton>
-    </div>
+        <a href="/music/" class="tile tile-music group">
+          <div class="record" aria-hidden="true"><span></span></div>
+          <div class="tile-text">
+            <span class="eyebrow">Music</span>
+            <span class="tile-title">Three playlists on rotation.</span>
+          </div>
+        </a>
+      </div>
+    </section>
   </main>
 
   <Footer />
 </Layout>
 
 <style>
-  /* ===== Hero Section ===== */
-  #hero {
-    @apply pb-6 pt-8;
+  /* ===== Entrance ===== */
+  .reveal {
+    animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
   }
-  #hero h1 {
-    @apply my-4 inline-block text-3xl font-bold sm:my-8 sm:text-5xl;
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
   }
-  #hero .rss-link {
-    @apply mb-6;
-  }
-  #hero .rss-icon {
-    @apply mb-2 h-6 w-6 scale-110 fill-skin-accent sm:mb-3 sm:scale-125;
-  }
-  .social-wrapper {
-    @apply mt-4 flex flex-col sm:flex-row sm:items-center;
-  }
-  .social-links {
-    @apply mb-1 mr-2 whitespace-nowrap sm:mb-0;
+  @media (prefers-reduced-motion: reduce) {
+    .reveal {
+      animation: none;
+    }
   }
 
-  /* ===== Featured & Recent Posts Sections ===== */
-  #featured,
-  #recent-posts {
-    @apply pb-6 pt-12;
+  /* ===== Hero ===== */
+  .hero {
+    @apply pb-20 pt-14 sm:pb-28 sm:pt-24;
   }
-  #featured h2,
-  #recent-posts h2 {
-    @apply text-2xl font-semibold tracking-wide;
+  .hero-title {
+    @apply mt-6 text-[2.8rem] leading-[1.02] tracking-[-0.03em] sm:text-[4.2rem] lg:text-[5rem];
+    text-wrap: balance;
   }
-  .all-posts-btn-wrapper {
-    @apply my-8 text-center;
+  .hero-title em {
+    @apply text-skin-accent;
+  }
+  .hero-lead {
+    @apply mt-8 max-w-[34rem] text-[1.2rem] leading-[1.65] text-skin-base/85;
+  }
+  .hero-links {
+    @apply mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[0.8rem];
+  }
+
+  /* ===== Sections ===== */
+  .home-section {
+    @apply grid gap-8 border-t border-skin-line py-16 sm:py-24 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16;
+  }
+  .section-head h2 {
+    @apply mt-3 text-[2.2rem] leading-none tracking-[-0.02em] sm:text-[2.7rem];
+  }
+  .section-head p {
+    @apply mt-4 max-w-[22rem] text-[0.98rem] leading-relaxed text-skin-muted;
+  }
+  @screen lg {
+    .section-head {
+      @apply sticky top-8 self-start;
+    }
+  }
+  .section-more {
+    @apply mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[0.8rem] text-skin-muted;
+  }
+  .section-more a:first-child {
+    @apply text-skin-base;
+  }
+
+  /* ===== Work ===== */
+  .work-intro {
+    @apply max-w-[38rem] text-[1.2rem] leading-[1.65];
+  }
+  /* A timeline: one rule down the left, a dot per role, filled for the current one. */
+  .roles {
+    @apply ml-1 mt-12 border-l border-skin-line;
+  }
+  .role {
+    @apply relative pb-16 pl-7 last:pb-0 sm:pl-10;
+  }
+  .role::before {
+    content: "";
+    @apply absolute -left-[5px] top-[0.3rem] h-[9px] w-[9px] rounded-full border border-skin-muted bg-skin-fill;
+  }
+  .role.current::before {
+    @apply border-skin-accent bg-skin-accent;
+  }
+  .role-period {
+    @apply font-mono text-[0.72rem] uppercase tracking-[0.14em] text-skin-muted;
+  }
+  .role.current .role-period {
+    @apply text-skin-accent;
+  }
+  .role-title {
+    @apply mt-3 text-[1.7rem] leading-[1.1] tracking-[-0.015em] sm:text-[1.95rem];
+  }
+  .role-org {
+    @apply mt-2 font-mono text-[0.78rem] text-skin-muted;
+  }
+  .role-summary {
+    @apply mt-5 max-w-[38rem] text-[1.1rem] leading-[1.65] text-skin-base/85;
+  }
+  .work-list {
+    @apply mt-8;
+  }
+  .work-list li {
+    @apply grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-skin-line py-5 first:border-t sm:grid-cols-[2.5rem_1fr];
+  }
+  .work-num {
+    @apply pt-[0.3rem] font-mono text-[0.72rem] text-skin-accent;
+  }
+  .work-title {
+    @apply text-[1.15rem] font-normal leading-snug;
+  }
+  .work-note {
+    @apply mt-2 max-w-[38rem] text-[0.98rem] leading-relaxed text-skin-muted;
+  }
+  .work-tags {
+    @apply mt-3 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-skin-muted/80;
+  }
+
+  /* ===== Tiles ===== */
+  .tiles {
+    @apply grid gap-4 sm:grid-cols-2;
+  }
+  .tile {
+    @apply relative flex flex-col justify-between overflow-hidden border border-skin-line p-6 transition-colors duration-300 hover:border-skin-accent/60;
+  }
+  .tile-text {
+    @apply relative flex flex-col gap-2;
+  }
+  .tile-title {
+    @apply font-display text-[1.6rem] leading-[1.1] tracking-[-0.01em] transition-colors group-hover:text-skin-accent;
+  }
+  .tile-desc {
+    @apply text-[0.98rem] text-skin-muted;
+  }
+
+  .tile-garage {
+    @apply min-h-[26rem];
+  }
+  .tile-garage .tile-text {
+    @apply mt-8;
+  }
+  .garage-stack {
+    @apply relative h-64 w-full;
+  }
+  .garage-stack img {
+    @apply absolute left-1/2 top-1/2 h-[80%] w-auto rounded-[3px] object-cover shadow-[0_18px_40px_-18px_rgba(0,0,0,0.45)] transition-transform duration-500;
+    aspect-ratio: 3 / 4;
+    transform: translate(calc(-50% + (var(--i) - 1) * 46%), calc(-50% + (var(--i) - 1) * (var(--i) - 1) * 4%))
+      rotate(calc((var(--i) - 1) * 8deg));
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .group:hover .garage-stack img {
+    transform: translate(calc(-50% + (var(--i) - 1) * 62%), calc(-52% + (var(--i) - 1) * (var(--i) - 1) * 6%))
+      rotate(calc((var(--i) - 1) * 12deg));
+  }
+
+  .tile-music {
+    @apply min-h-[16rem];
+  }
+  .tile-gaming {
+    @apply min-h-[18rem] sm:col-span-2;
+  }
+  .tile-gaming .tile-desc {
+    @apply max-w-[24rem];
+  }
+  .tile-music .tile-text,
+  .tile-gaming .tile-text {
+    @apply mt-auto;
+  }
+  .record {
+    @apply absolute -right-14 -top-14 h-56 w-56 rounded-full transition-transform duration-[2.5s] ease-out group-hover:rotate-[200deg];
+    background:
+      radial-gradient(circle, rgb(var(--color-accent)) 0 17%, transparent 17.5%),
+      repeating-radial-gradient(circle, #121212 0 1px, #222222 1.5px 3px);
+    box-shadow: 0 0 0 1px rgb(var(--color-border));
+  }
+  .record span {
+    @apply absolute left-1/2 top-1/2 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-skin-fill;
+  }
+  .record::after {
+    content: "";
+    @apply absolute inset-0 rounded-full;
+    background: conic-gradient(from 30deg, transparent 0 15%, rgb(255 255 255 / 0.12) 20%, transparent 26% 65%, rgb(255 255 255 / 0.08) 70%, transparent 76%);
+  }
+
+  .party {
+    @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-2;
+  }
+  .party-faces {
+    @apply flex;
+  }
+  .party-faces > * {
+    @apply -ml-2.5 h-10 w-10 rounded-full bg-skin-card object-cover transition-transform duration-300 first:ml-0;
+    box-shadow: 0 0 0 2px rgb(var(--color-fill));
+  }
+  /* The empty seat for an Archon who hasn't arrived. */
+  .party-seat {
+    @apply flex items-center justify-center border border-dashed border-skin-muted bg-skin-fill font-display text-[1.1rem] text-skin-muted;
+  }
+  .group:hover .party-faces > * {
+    @apply -translate-y-0.5;
+  }
+  .party-meta {
+    @apply whitespace-nowrap font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted;
+  }
+
+  .crosshair {
+    @apply absolute right-8 top-8 h-24 w-24 rounded-full border border-skin-muted/50 transition-transform duration-500 group-hover:scale-90;
+  }
+  .crosshair::before,
+  .crosshair::after {
+    content: "";
+    @apply absolute left-1/2 top-1/2;
+  }
+  .crosshair::before {
+    @apply h-px w-14 -translate-x-1/2 -translate-y-1/2;
+    background: linear-gradient(90deg, rgb(var(--color-text-base)) 0 38%, transparent 38% 62%, rgb(var(--color-text-base)) 62%);
+  }
+  .crosshair::after {
+    @apply h-14 w-px -translate-x-1/2 -translate-y-1/2;
+    background: linear-gradient(180deg, rgb(var(--color-text-base)) 0 38%, transparent 38% 62%, rgb(var(--color-text-base)) 62%);
+  }
+  .crosshair span {
+    @apply absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-skin-accent;
   }
 </style>

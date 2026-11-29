@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   # Allows you to run this workflow manually from the Actions tab on GitHub.
   workflow_dispatch:
+  # Rebuild daily so the Genshin card on /gaming picks up the latest Enka.Network profile.
+  schedule:
+    - cron: "30 3 * * *"
 
 # Allow this job to clone the repo and create a page deployment
 permissions:
