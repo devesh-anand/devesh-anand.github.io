@@ -6,6 +6,16 @@ import Hr from "@components/Hr.astro";
 import { SITE } from "@config";
 
 const title = `Music | ${SITE.title}`;
+
+const playlists = [
+  { id: "01vR5e06LxuSHVUeq5zued", name: "Favourites" },
+  { id: "74XDxRoBoY6P5BjNzhegcd", name: "Music/beats" },
+  { id: "4AK7YTZGRz5GXq1zceKXGp", name: "Anime Music" },
+  { id: "3hNRgzD5tHN6CJmecJSti9", name: "Desi Hip-Hop & Punjabi" },
+  { id: "15MBI0okbUZlmT1B4Am6rY", name: "Electronic / Dance" },
+  { id: "4hYdyVeeIl2zSP8bjZQpCs", name: "Jazz" },
+  { id: "446UUcWRHr82IFvTSuvsmB", name: "Sufi & Folk" },
+];
 ---
 
 <Layout title={title} description={SITE.desc}>
@@ -17,44 +27,21 @@ const title = `Music | ${SITE.title}`;
       <p class="mb-12 mt-4 text-[1.15rem] italic text-skin-muted">Here are some of my favorite playlists that I listen to.</p>
       
       <div class="space-y-12">
-        <div class="playlist-container">
-          <iframe
-            style="border-radius: 12px"
-            src="https://open.spotify.com/embed/playlist/01vR5e06LxuSHVUeq5zued?utm_source=generator"
-            width="100%"
-            height="380"
-            frameborder="0"
-            allowfullscreen=""
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-          ></iframe>
-        </div>
-
-        <div class="playlist-container">
-          <iframe
-            style="border-radius: 12px"
-            src="https://open.spotify.com/embed/playlist/74XDxRoBoY6P5BjNzhegcd?utm_source=generator"
-            width="100%"
-            height="380"
-            frameborder="0"
-            allowfullscreen=""
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-          ></iframe>
-        </div>
-
-        <div class="playlist-container">
-          <iframe
-            style="border-radius: 12px"
-            src="https://open.spotify.com/embed/playlist/4AK7YTZGRz5GXq1zceKXGp?utm_source=generator"
-            width="100%"
-            height="380"
-            frameborder="0"
-            allowfullscreen=""
-            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            loading="lazy"
-          ></iframe>
-        </div>
+        {playlists.map(({ id, name }) => (
+          <div class="playlist-container">
+            <iframe
+              title={`${name} playlist on Spotify`}
+              style="border-radius: 12px"
+              src={`https://open.spotify.com/embed/playlist/${id}?utm_source=generator`}
+              width="100%"
+              height="380"
+              frameborder="0"
+              allowfullscreen=""
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+              loading="lazy"
+            ></iframe>
+          </div>
+        ))}
       </div>
     </section>
   </main>
