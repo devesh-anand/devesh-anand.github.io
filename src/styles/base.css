@@ -3,24 +3,29 @@
 @tailwind utilities;
 
 @layer base {
+  /* Plain white and ink. Accent is cobalt: fountain-pen ink, and the name Refold started under. */
   :root,
   html[data-theme="light"] {
-    --color-fill: 250, 252, 252; /* Unchanged */
-    --color-text-base: 34, 46, 54; /* Unchanged */
-    --color-accent: 0, 106, 211; /* Bright blue */
-    --color-card: 206, 224, 234; /* Soft light blue */
-    --color-card-muted: 186, 212, 241; /* Muted light blue */
-    --color-border: 169, 198, 227; /* Pastel blue */
-}
+    --color-fill: 255, 255, 255;
+    --color-text-base: 23, 23, 23;
+    --color-muted: 107, 107, 107;
+    --color-accent: 43, 74, 203;
+    --color-card: 246, 246, 246;
+    --color-card-muted: 238, 238, 238;
+    --color-border: 229, 229, 229;
+    --grain-opacity: 0;
+  }
 
-
+  /* Graphite: the light theme inverted, neutral grays with the cobalt lifted for a dark ground. */
   html[data-theme="dark"] {
-    --color-fill: 0, 1, 35;
-    --color-accent: 97, 123, 255;
-    --color-text-base: 234, 237, 243;
-    --color-card: 33, 34, 83;
-    --color-card-muted: 12, 14, 79;
-    --color-border: 48, 63, 138;
+    --color-fill: 18, 18, 18;
+    --color-text-base: 236, 236, 236;
+    --color-muted: 154, 154, 154;
+    --color-accent: 124, 155, 255;
+    --color-card: 28, 28, 28;
+    --color-card-muted: 36, 36, 36;
+    --color-border: 42, 42, 42;
+    --grain-opacity: 0;
   }
 
   #sun-svg,
@@ -31,15 +36,36 @@
   html[data-theme="dark"] #sun-svg {
     display: block;
   }
-  body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-mono text-skin-base selection:bg-skin-accent/70 selection:text-skin-inverted;
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
   }
-  section,
-  footer {
-    @apply mx-auto max-w-3xl px-4;
+  body {
+    @apply flex min-h-[100svh] flex-col bg-skin-fill font-serif text-[1.125rem] text-skin-base selection:bg-skin-accent selection:text-skin-inverted;
+    font-optical-sizing: auto;
+  }
+  /* A faint paper grain over everything; purely decorative. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  section {
+    @apply mx-auto max-w-3xl px-5;
+  }
+  h1, h2, h3 {
+    @apply font-display font-light tracking-[-0.015em];
+  }
+  /* Display type is Spectral Light wherever it's used. */
+  .font-display {
+    @apply font-light;
   }
   a {
-    @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
+    @apply outline-2 outline-offset-2 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
   }
   svg {
     @apply inline-block h-6 w-6 fill-skin-base group-hover:fill-skin-accent;
@@ -48,10 +74,35 @@
     @apply inline-block h-6 w-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110;
   }
   .prose {
-    @apply prose-headings:!mb-3 prose-headings:!text-skin-base prose-h3:italic prose-p:!text-skin-base prose-a:!text-skin-base prose-a:!decoration-dashed prose-a:underline-offset-8 hover:prose-a:text-skin-accent prose-blockquote:!border-l-skin-accent/50 prose-blockquote:opacity-80 prose-figcaption:!text-skin-base prose-figcaption:opacity-70 prose-strong:!text-skin-base prose-code:rounded prose-code:bg-skin-card/75 prose-code:p-1 prose-code:before:!content-none prose-code:after:!content-none prose-ol:!text-skin-base prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent prose-table:text-skin-base prose-th:border prose-th:border-skin-line prose-td:border prose-td:border-skin-line prose-img:!my-2 prose-img:mx-auto prose-img:border-2 prose-img:border-skin-line prose-hr:!border-skin-line;
+    @apply prose-headings:!text-skin-base prose-h2:!mb-4 prose-h2:!mt-14 prose-h3:!mb-3 prose-h3:italic prose-p:!text-skin-base prose-a:!text-skin-base prose-a:decoration-skin-accent/60 prose-a:decoration-1 prose-a:underline-offset-4 prose-blockquote:!border-l-skin-accent prose-blockquote:font-normal prose-blockquote:italic prose-blockquote:!text-skin-muted prose-figcaption:!text-skin-muted prose-figcaption:font-mono prose-figcaption:text-xs prose-strong:!text-skin-base prose-code:rounded prose-code:bg-skin-card prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:before:!content-none prose-code:after:!content-none prose-ol:!text-skin-base prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent prose-table:text-skin-base prose-th:border prose-th:border-skin-line prose-td:border prose-td:border-skin-line prose-img:!my-2 prose-img:mx-auto prose-img:rounded-sm prose-hr:!border-skin-line;
+  }
+  html .prose {
+    font-size: 1.1875rem;
+    line-height: 1.72;
+  }
+  html .prose :where(h2) {
+    font-weight: 400;
+    font-size: 2rem;
+    line-height: 1.15;
+  }
+  html .prose :where(h3) {
+    font-weight: 400;
+    font-size: 1.5rem;
+  }
+  html .prose :where(pre) {
+    font-size: 0.8rem;
+    border-radius: 0.25rem;
   }
   .prose a {
-    @apply break-words hover:!text-skin-accent;
+    @apply break-words transition-colors hover:!text-skin-accent hover:decoration-skin-accent;
+  }
+  /* Drop cap on a post's opening paragraph, whether or not it opens with an image.
+     Global because the article body arrives through set:html, outside Astro's scoping. */
+  .post-prose > div > p:first-child:not(:has(img))::first-letter,
+  .post-prose > div > :is(figure, p:has(img)):first-child + p::first-letter {
+    @apply float-left mr-2 mt-[0.3rem] font-display text-skin-accent;
+    font-size: 4.2em;
+    line-height: 0.8;
   }
   .prose thead th:first-child,
   tbody td:first-child,
@@ -129,6 +180,57 @@
 @layer components {
   .display-none {
     @apply hidden;
+  }
+  /* Wide editorial frame for header, footer and the homepage. */
+  .wrap {
+    @apply mx-auto w-full max-w-5xl px-5 sm:px-8;
+  }
+  /* Big display title for standalone pages (about, contact, gaming, music…). */
+  .page-title {
+    @apply mt-4 font-display text-[2.6rem] leading-none tracking-[-0.025em] sm:text-[3.6rem];
+  }
+  /* Small mono label: the engineer's annotations around the writer's text. */
+  .eyebrow {
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.16em] text-skin-muted;
+  }
+  /* Underline that draws in from the left on hover. */
+  .ink-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+    transition: background-size 0.35s ease, color 0.2s ease;
+  }
+  .ink-link:hover {
+    background-size: 100% 1px;
+  }
+
+  /* Search fields (site search and the garage). */
+  .search-input {
+    @apply block w-full border-0 border-b border-skin-line bg-transparent py-3 pl-10 pr-3 font-serif text-[1.15rem] transition-colors placeholder:italic placeholder:text-skin-muted focus:border-skin-accent focus:outline-none;
+  }
+
+  /* Post row, shared by the homepage, /posts, tags, archives and search. */
+  .card {
+    @apply border-b border-skin-line first:border-t;
+  }
+  .card-link {
+    @apply grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-6 sm:grid-cols-[6.5rem_1fr_auto];
+  }
+  .card-date {
+    @apply col-span-2 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted sm:col-span-1;
+  }
+  .card-body {
+    @apply block min-w-0;
+  }
+  .card-title {
+    @apply font-display text-[1.4rem] leading-[1.2] tracking-[-0.01em] transition-colors group-hover:text-skin-accent sm:text-[1.55rem];
+  }
+  .card-desc {
+    @apply mt-2 line-clamp-2 max-w-[38rem] text-[1rem] leading-relaxed text-skin-muted;
+  }
+  .card-flag {
+    @apply mt-3 inline-block border border-skin-accent/40 px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-skin-accent;
+  }
+  .card-arrow {
+    @apply self-center font-mono text-skin-muted transition-all duration-300 group-hover:translate-x-1 group-hover:text-skin-accent;
   }
   .focus-outline {
     @apply outline-2 outline-offset-1 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;

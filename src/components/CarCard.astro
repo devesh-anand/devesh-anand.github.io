@@ -1,62 +1,65 @@
 ---
 import { Image } from "astro:assets";
 import type { CollectionEntry } from "astro:content";
+import { brandName } from "@utils/brandName";
 
 export interface Props {
   car: CollectionEntry<"cars">;
+  /** Catalogue number shown on the card; omitted when absent. */
+  number?: number;
 }
 
-const { car } = Astro.props;
+const { car, number } = Astro.props;
+const { name, brand, series, photo_gallery } = car.data;
 
-const getDisplayImage = () => {
-  if (!car.data.photo_gallery || car.data.photo_gallery.length === 0) {
-    return null;
-  }
-  const mainImage = car.data.photo_gallery.find((photo: { is_main: boolean }) => photo.is_main === true);
-  const imageUrl = mainImage ? mainImage.image_url : car.data.photo_gallery[0]?.image_url;
-
-  // Images from DecapCMS are in `public` folder, so their paths are root-relative
-  // e.g., /uploads/diecast/my-image.jpg
-  // The <Image> component from astro:assets can handle these paths directly.
-  return imageUrl;
-};
-
-const displayImageSrc = getDisplayImage();
-// car.slug is automatically provided by Astro when using getCollection()
-const carUrl = `/diecasts/${car.slug}/`;
+const photo = (photo_gallery.find(p => p.is_main) ?? photo_gallery[0])?.image_url;
 ---
 
-<article className="group block overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-700 shadow-sm transition-all duration-300 ease-in-out hover:shadow-md dark:hover:shadow-zinc-700/50">
-  <a href={carUrl} aria-label={`View details for ${car.data.name}`}>
-    {displayImageSrc ? (
-      <Image
-        src={displayImageSrc}
-        alt={car.data.name || 'Diecast car image'}
-        width={360}
-        height={480}
-        format="webp"
-        quality={75}
-        class="w-full h-60 object-cover transition-transform duration-300 ease-in-out group-hover:scale-105"
-      />
-    ) : (
-      <div className="w-full h-60 bg-zinc-200 dark:bg-zinc-800 flex items-center justify-center text-zinc-500 dark:text-zinc-400">
-        <span>No Image Available</span>
-      </div>
-    )}
-    <div className="p-4">
-      <h3 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100 mb-1 truncate group-hover:text-sky-600 dark:group-hover:text-sky-400">
-        {car.data.name || "Unnamed Car"}
-      </h3>
-      <p className="text-sm text-zinc-600 dark:text-zinc-400">{car.data.brand || "Unknown Brand"}</p>
-      {car.data.series && (
-        <p className="text-xs text-zinc-500 dark:text-zinc-500 mt-1 italic">
-          Series: {car.data.series}
-        </p>
-      )}
+<article class="car" data-slug={`diecasts/${car.slug}`}>
+  <a href={`/diecasts/${car.slug}/`} class="group block" aria-label={`View details for ${name}`}>
+    <div class="car-photo">
+      {
+        photo ? (
+          <Image
+            src={photo}
+            alt={name}
+            width={360}
+            height={480}
+            format="webp"
+            quality={75}
+            loading="lazy"
+          />
+        ) : (
+          <span class="eyebrow">No photo yet</span>
+        )
+      }
+    </div>
+    <div class="car-caption">
+      {number !== undefined && <span class="car-no">No. {String(number).padStart(3, "0")}</span>}
+      <h3 class="car-name">{name}</h3>
+      <span class="car-brand">{brandName(brand)}{series ? ` · ${series}` : ""}</span>
     </div>
   </a>
 </article>
 
 <style>
-  /* You can add any specific styles here if Tailwind isn't covering everything */
-</style> 
+  .car-photo {
+    @apply flex aspect-[3/4] items-center justify-center overflow-hidden rounded-[3px] bg-skin-card transition-all duration-500 group-hover:-translate-y-1 group-hover:shadow-[0_22px_40px_-24px_rgba(0,0,0,0.5)];
+    transition-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .car-photo :global(img) {
+    @apply h-full w-full object-cover;
+  }
+  .car-caption {
+    @apply mt-4 flex flex-col gap-1;
+  }
+  .car-no {
+    @apply font-mono text-[0.65rem] tracking-[0.14em] text-skin-accent;
+  }
+  .car-name {
+    @apply font-display text-[1.15rem] leading-[1.2] transition-colors group-hover:text-skin-accent;
+  }
+  .car-brand {
+    @apply font-mono text-[0.68rem] uppercase tracking-[0.1em] text-skin-muted;
+  }
+</style>

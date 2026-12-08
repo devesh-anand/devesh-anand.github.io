@@ -37,7 +37,7 @@ export default defineConfig({
     ],
     shikiConfig: {
       // For more themes, visit https://shiki.style/themes
-      themes: { light: "min-light", dark: "night-owl" },
+      themes: { light: "min-light", dark: "min-dark" },
       wrap: true,
     },
   },
@@ -46,6 +46,8 @@ export default defineConfig({
       exclude: ["@resvg/resvg-js"],
     },
   },
+  // Genshin portraits are fetched from Enka and resized at build (src/utils/genshin.ts).
+  image: { domains: ["enka.network"] },
   scopedStyleStrategy: "where",
   redirects
 });

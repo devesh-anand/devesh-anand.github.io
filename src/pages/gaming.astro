@@ -4,27 +4,120 @@ import Breadcrumbs from "@components/Breadcrumbs.astro";
 import Footer from "@components/Footer.astro";
 import Header from "@components/Header.astro";
 import Layout from "@layouts/Layout.astro";
+import { ENKA_PROFILE_URL, getGenshinProfile } from "@utils/genshin";
+
+const genshin = await getGenshinProfile();
+const stats = genshin && [
+  ["World level", genshin.worldLevel],
+  ["Achievements", genshin.achievements],
+  ["Spiral Abyss", genshin.abyss && `${genshin.abyss}${genshin.abyssStars ? ` · ${genshin.abyssStars}★` : ""}`],
+  ["Imaginarium Theater", genshin.theaterAct && `Act ${genshin.theaterAct}`],
+].filter(([, value]) => value !== undefined && value !== 0);
+
+const owned = genshin?.archons.filter(({ character }) => character !== undefined).length;
+const groups = genshin
+  ? [
+      { label: `Archons · ${owned} of ${genshin.archons.length}`, entries: genshin.archons },
+      { label: "Also on the team", entries: genshin.others.map(character => ({ name: character.name, character })) },
+    ].filter(group => group.entries.length > 0)
+  : [];
 ---
 
 <Layout title={`Gaming | ${SITE.title}`}>
-  <Header />
+  <Header activeNav="gaming" />
   <Breadcrumbs />
   <main id="main-content">
-    <section id="gaming" class="prose mb-28 max-w-3xl prose-img:border-0">
-      <h1 class="text-2xl tracking-wider sm:text-3xl">Gaming</h1>
-      <p>
-        I've been gaming for as long as I can remember. Mostly PC — a lot of CS, some RPGs, and
-        whatever else catches my eye. My CS2 inventory is sitting at over ₹60k in skins, which is
-        either a hobby or a problem depending on who you ask.
+    <section id="gaming" class="mb-28">
+      <h1 class="page-title">Gaming</h1>
+      <p class="lead">
+        I've been gaming for as long as I can remember, mostly on PC: a lot of Counter-Strike, some RPGs, and whatever
+        else catches my eye. Lately that has meant Genshin Impact, and not casually.
       </p>
+
+      <h2 class="game-heading"><span class="eyebrow">01</span>Genshin Impact</h2>
+      <p class="mb-8">I collect Archons, and I'm waiting on the Tsaritsa.</p>
+      {
+        genshin ? (
+          <article class="genshin">
+            <header class="genshin-banner" style={genshin.namecard && `--namecard: url("${genshin.namecard}")`}>
+              <div class="genshin-who">
+                <span class="genshin-uid">UID {genshin.uid}</span>
+                <span class="genshin-name">{genshin.nickname}</span>
+                {genshin.signature && <span class="genshin-sig">“{genshin.signature}”</span>}
+              </div>
+              <div class="genshin-ar">
+                <span>Adventure Rank</span>
+                <strong>{genshin.adventureRank}</strong>
+              </div>
+            </header>
+            <dl class="genshin-stats">
+              {stats?.map(([label, value]) => (
+                <div>
+                  <dt>{label}</dt>
+                  <dd>{value}</dd>
+                </div>
+              ))}
+            </dl>
+            {groups.map(group => (
+              <div class="genshin-group">
+                <p class="group-label">{group.label}</p>
+                <ul class="genshin-roster">
+                  {group.entries.map(({ name, character }) =>
+                    character ? (
+                      <li data-element={character.element}>
+                        <img src={character.icon} alt="" width="96" height="96" loading="lazy" decoding="async" />
+                        <span class="roster-name">{name}</span>
+                        <span class="roster-meta">
+                          <span class="sr-only">{character.element}, </span>Lv. {character.level}
+                        </span>
+                      </li>
+                    ) : (
+                      <li class="awaited">
+                        <span class="seat" aria-hidden="true">?</span>
+                        <span class="roster-name">{name}</span>
+                        <span class="roster-meta">Waiting</span>
+                      </li>
+                    )
+                  )}
+                </ul>
+              </div>
+            ))}
+            <footer class="genshin-foot">
+              <span>Showcase as of the last site build</span>
+              <a href={ENKA_PROFILE_URL} target="_blank" rel="noopener noreferrer" class="ink-link">
+                Builds on Enka.Network →
+              </a>
+            </footer>
+          </article>
+        ) : (
+          <p>
+            My showcase lives on
+            <a href={ENKA_PROFILE_URL} target="_blank" rel="noopener noreferrer" class="ink-link text-skin-accent">
+              Enka.Network
+            </a>
+            .
+          </p>
+        )
+      }
+
+      <h2 class="game-heading"><span class="eyebrow">02</span>Counter-Strike 2</h2>
       <p>
-        Want a Steam banner like this for your own profile? I built a tool for it —
-        <a href="https://steam.deveshanand.com" target="_blank" rel="noopener noreferrer">steam.deveshanand.com</a>.
+        My CS2 inventory is sitting at over ₹60k in skins, which is either a hobby or a problem depending on who you ask.
+        Want a Steam banner like this for your own profile? I built a tool for it:
+        <a href="https://steam.deveshanand.com" target="_blank" rel="noopener noreferrer" class="ink-link text-skin-accent">
+          steam.deveshanand.com
+        </a>
+        .
       </p>
-      <a href="https://steamcommunity.com/profiles/76561198386606986" target="_blank" rel="noopener noreferrer">
+      <a
+        href="https://steamcommunity.com/profiles/76561198386606986"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="mt-6 block"
+      >
         <img
           src="https://steam.deveshanand.com/api/steam-banner?id=76561198386606986&theme=default&stats=true&recent=true&style=banner&font=classic&blurBackground=true"
-          alt="Steam Profile"
+          alt="Steam profile banner"
           class="w-full rounded-lg"
         />
       </a>
@@ -32,3 +125,103 @@ import Layout from "@layouts/Layout.astro";
   </main>
   <Footer />
 </Layout>
+
+<style>
+  .lead {
+    @apply mt-6 text-[1.2rem] leading-[1.65] text-skin-base/85;
+  }
+  p {
+    @apply leading-relaxed;
+  }
+  .game-heading {
+    @apply mb-6 mt-16 flex items-baseline gap-4 text-[1.9rem] leading-none tracking-[-0.015em];
+  }
+
+  /* ===== Genshin card ===== */
+  .genshin {
+    @apply overflow-hidden rounded-[4px] border border-skin-line;
+  }
+  .genshin-banner {
+    @apply relative flex min-h-[11rem] items-end justify-between gap-6 bg-skin-card bg-cover bg-center p-6 text-white sm:min-h-[13rem];
+    background-image: linear-gradient(100deg, rgb(0 0 0 / 0.7) 0%, rgb(0 0 0 / 0.25) 60%, transparent), var(--namecard, none);
+  }
+  .genshin-who {
+    @apply flex min-w-0 flex-col gap-1;
+  }
+  .genshin-uid {
+    @apply font-mono text-[0.68rem] uppercase tracking-[0.16em] text-white/70;
+  }
+  .genshin-name {
+    @apply font-display text-[2rem] leading-none sm:text-[2.4rem];
+  }
+  .genshin-sig {
+    @apply italic text-white/80;
+  }
+  .genshin-ar {
+    @apply flex shrink-0 flex-col items-end;
+  }
+  .genshin-ar span {
+    @apply font-mono text-[0.62rem] uppercase tracking-[0.16em] text-white/70;
+  }
+  .genshin-ar strong {
+    @apply font-display text-[3.4rem] leading-[0.9] sm:text-[4.2rem];
+  }
+  .genshin-stats {
+    @apply grid grid-cols-2 gap-px border-b border-skin-line bg-skin-line sm:grid-cols-4;
+  }
+  .genshin-stats div {
+    @apply bg-skin-fill px-5 py-4;
+  }
+  .genshin-stats dt {
+    @apply font-mono text-[0.62rem] uppercase tracking-[0.14em] text-skin-muted;
+  }
+  .genshin-stats dd {
+    @apply mt-1 font-display text-[1.4rem] leading-tight;
+  }
+  .genshin-group + .genshin-group {
+    @apply border-t border-skin-line;
+  }
+  .group-label {
+    @apply px-6 pt-5 font-mono text-[0.66rem] uppercase tracking-[0.14em] text-skin-muted;
+  }
+  .genshin-roster {
+    @apply grid grid-cols-3 gap-x-3 gap-y-7 px-6 pb-6 pt-5 sm:grid-cols-7;
+  }
+  .genshin-roster li {
+    @apply flex flex-col items-center text-center;
+  }
+  .genshin-roster img,
+  .seat {
+    @apply h-16 w-16 rounded-full bg-skin-card object-cover;
+    box-shadow:
+      0 0 0 2px rgb(var(--color-fill)),
+      0 0 0 3.5px rgb(var(--el));
+  }
+  .seat {
+    @apply flex items-center justify-center border border-dashed border-skin-muted bg-transparent font-display text-[1.6rem] text-skin-muted;
+  }
+  .awaited .roster-name {
+    @apply italic text-skin-muted;
+  }
+  .roster-name {
+    @apply mt-3 text-[0.98rem] leading-tight;
+  }
+  .roster-meta {
+    @apply mt-1 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-skin-muted;
+  }
+  .genshin-foot {
+    @apply flex flex-wrap items-center justify-between gap-2 border-t border-skin-line px-6 py-4 font-mono text-[0.72rem] text-skin-muted;
+  }
+  .genshin-foot a {
+    @apply text-skin-base;
+  }
+
+  /* Element colours, as the game draws them. */
+  [data-element="Pyro"] { --el: 239, 121, 56; }
+  [data-element="Hydro"] { --el: 76, 194, 241; }
+  [data-element="Anemo"] { --el: 116, 194, 168; }
+  [data-element="Electro"] { --el: 175, 142, 193; }
+  [data-element="Dendro"] { --el: 165, 200, 59; }
+  [data-element="Cryo"] { --el: 159, 214, 227; }
+  [data-element="Geo"] { --el: 250, 182, 50; }
+</style>

@@ -20,9 +20,16 @@ const { frontmatter } = Astro.props;
   <Breadcrumbs />
   <main id="main-content">
     <section id="about" class="prose mb-28 max-w-3xl prose-img:border-0">
-      <h1 class="text-2xl tracking-wider sm:text-3xl">{frontmatter.title}</h1>
+      <h1 class="page-title not-prose">{frontmatter.title}</h1>
       <slot />
     </section>
   </main>
   <Footer />
 </Layout>
+
+<style>
+  /* First paragraph reads as a standfirst. */
+  #about > :global(p:first-of-type) {
+    @apply mb-10 mt-8 text-[1.4rem] leading-[1.55];
+  }
+</style>

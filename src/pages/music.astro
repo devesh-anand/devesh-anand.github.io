@@ -19,10 +19,12 @@ const playlists = [
 ---
 
 <Layout title={title} description={SITE.desc}>
-  <Header />
+  <Header activeNav="music" />
   <main id="main-content">
     <section id="music">
-      <h2 class="my-8">Here are some of my favorite playlists that I listen to.</h2>
+      <p class="eyebrow mt-12 sm:mt-16">On rotation</p>
+      <h1 class="page-title">Music</h1>
+      <p class="mb-12 mt-4 text-[1.15rem] italic text-skin-muted">Here are some of my favorite playlists that I listen to.</p>
       
       <div class="space-y-12">
         {playlists.map(({ id, name }) => (

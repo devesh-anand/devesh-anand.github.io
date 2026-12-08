@@ -43,19 +43,11 @@ async function loadGoogleFonts(
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
+  // The site's own faces: Spectral Light (and its italic) for titles, Fragment Mono for labels.
   const fontsConfig = [
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono",
-      weight: 400,
-      style: "normal",
-    },
-    {
-      name: "IBM Plex Mono",
-      font: "IBM+Plex+Mono:wght@700",
-      weight: 700,
-      style: "bold",
-    },
+    { name: "Spectral", font: "Spectral:wght@300", weight: 300, style: "normal" },
+    { name: "Spectral", font: "Spectral:ital,wght@1,300", weight: 300, style: "italic" },
+    { name: "Fragment Mono", font: "Fragment+Mono", weight: 400, style: "normal" },
   ];
 
   const fonts = await Promise.all(

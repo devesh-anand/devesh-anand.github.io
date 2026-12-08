@@ -1,6 +1,5 @@
 ---
-import Hr from "./Hr.astro";
-import Socials from "./Socials.astro";
+import { SITE, SOCIALS } from "@config";
 
 const currentYear = new Date().getFullYear();
 
@@ -9,37 +8,65 @@ export interface Props {
 }
 
 const { noMarginTop = false } = Astro.props;
+
+const mail = SOCIALS.find(social => social.name === "Mail");
+const elsewhere = [
+  ...SOCIALS.filter(social => social.active && social.name !== "Mail"),
+  { name: "RSS", href: "/rss.xml" },
+];
 ---
 
-<footer class={`${noMarginTop ? "" : "mt-auto"}`}>
-  <Hr noPadding />
-  <div class="footer-wrapper">
-    <Socials centered />
-    <div class="copyright-wrapper">
-      <span>Copyright &#169; {currentYear}</span>
-      <span class="separator">&nbsp;|&nbsp;</span>
-      <span>All rights reserved.</span>
+<footer class:list={["site-footer", { "mt-auto": !noMarginTop }]}>
+  <div class="wrap">
+    <div class="footer-main">
+      <div>
+        <p class="eyebrow">Say hello</p>
+        <a href={mail?.href ?? "/contact/"} class="footer-cta group">
+          Write to me<span class="text-skin-accent">.</span>
+          <span class="footer-cta-arrow" aria-hidden="true">↗</span>
+        </a>
+        <p class="footer-note">
+          Distributed systems, durable execution, a good essay, a rare Hot Wheels. Happy to talk about any of it.
+        </p>
+      </div>
+      <ul class="footer-links">
+        {
+          elsewhere.map(link => (
+            <li>
+              <a href={link.href} class="ink-link" target={link.href.startsWith("http") ? "_blank" : undefined} rel="noopener">
+                {link.name.toLowerCase()}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+    <div class="footer-colophon">
+      <span>© {currentYear} {SITE.author}</span>
     </div>
   </div>
 </footer>
 
 <style>
-  footer {
-    @apply w-full;
+  .site-footer {
+    @apply w-full border-t border-skin-line;
   }
-  .footer-wrapper {
-    @apply flex flex-col items-center justify-between py-6 sm:flex-row-reverse sm:py-4;
+  .footer-main {
+    @apply grid gap-12 py-16 sm:grid-cols-[1fr_auto] sm:items-end sm:py-20;
   }
-  .link-button {
-    @apply my-1 p-2 hover:rotate-6;
+  .footer-cta {
+    @apply mt-4 inline-flex items-start font-display text-[2.7rem] leading-none tracking-[-0.025em] transition-colors hover:text-skin-accent sm:text-[3.7rem];
   }
-  .link-button svg {
-    @apply scale-125;
+  .footer-cta-arrow {
+    @apply ml-2 font-mono text-xl text-skin-muted transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-skin-accent;
   }
-  .copyright-wrapper {
-    @apply my-2 flex flex-col items-center whitespace-nowrap sm:flex-row;
+  .footer-note {
+    @apply mt-5 max-w-[26rem] leading-relaxed text-skin-muted;
   }
-  .separator {
-    @apply hidden sm:inline;
+  .footer-links {
+    @apply grid grid-cols-2 gap-x-10 gap-y-2 font-mono text-[0.8rem] sm:grid-cols-1 sm:text-right;
+  }
+  .footer-colophon {
+    @apply flex flex-col gap-2 border-t border-skin-line py-6 font-mono text-[0.68rem] uppercase tracking-[0.12em] text-skin-muted sm:flex-row sm:justify-between;
   }
 </style>
