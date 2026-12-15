@@ -32,17 +32,22 @@ const roles: Role[] = [
     org: "Refold.ai",
     current: true,
     summary:
-      "Moved workflow execution onto a new Go and Temporal engine, then kept it upright: admission, isolation, storage, and the failures that only show at scale. Alongside it, the identity and security layer customers sign in through.",
+      "Led the migration of workflow orchestration onto a new Go and Temporal engine, then kept it upright: admission, isolation, storage, and the failures that only show at scale. I also own enterprise auth and security readiness, reworked AutoPilot end to end, and built the product metrics pipeline.",
     highlights: [
       {
-        title: "A new execution engine on Go and Temporal",
-        note: "Moved the workflow runtime off the legacy Node.js engine, with a Pebble and Raft store for run state, gRPC bridges, a per-org rollout switch, and a benchmarking harness to prove parity before each customer moved.",
+        title: "Leading the migration to a new orchestration engine",
+        note: "I led the move off the legacy Node.js engine onto Go and Temporal, end to end: a Pebble and Raft store for run state, gRPC bridges, a per-org rollout switch, a harness to prove parity before each customer moved, and the behaviour gaps customers found after. Its Postgres store held twice the busiest production minute for an hour.",
         tags: "go · temporal · migration",
       },
       {
-        title: "Execution admission in front of Temporal",
-        note: "After a burst flooded the engine, I moved admission ahead of it: one atomic Redis call reserves the workspace and per-account slots, and over-limit runs wait in their queue instead of inside Temporal.",
-        tags: "concurrency · redis · bullmq",
+        title: "Owning enterprise auth",
+        note: "Per-org OIDC single sign-on, SCIM 2.0 and just-in-time provisioning with identity-provider groups mapped to roles, login, one-time codes, password reset and MFA scoped per org for people in several orgs, and account security actions limited to owners and admins.",
+        tags: "sso · scim · mfa · rbac",
+      },
+      {
+        title: "Security readiness, from pentest to review",
+        note: "Closed an external pentest's SSRF finding where requests leave each service, so every path to a tenant-supplied URL is guarded, replaced reusable session tokens in connect links with single-use codes, and caught sandbox escapes, a privilege escalation and a secret leak in review before they shipped.",
+        tags: "pentest · ssrf · review",
       },
       {
         title: "An OAuth 2.0 authorization server",
@@ -50,9 +55,19 @@ const roles: Role[] = [
         tags: "oauth · mcp · identity",
       },
       {
-        title: "Enterprise sign-in and provisioning",
-        note: "Per-org OIDC single sign-on, SCIM 2.0 and just-in-time provisioning, with identity-provider groups mapped to roles.",
-        tags: "sso · scim · rbac",
+        title: "Reworking AutoPilot and Issues",
+        note: "I redesigned and rebuilt AutoPilot, the agent that diagnoses and heals failed runs. A shared error taxonomy and fingerprint give each failure one identity, rules and a small model triage it, and the agent runs only on what's new. It now acts too: it retries steps after the provider's Retry-After, ships verified fixes on Auto or once approved, and a new Issues page shows who acts next.",
+        tags: "ai agents · triage · self-healing",
+      },
+      {
+        title: "Product metrics on ClickHouse",
+        note: "Every service emits small protobuf events to a Redis stream and one ingester writes them to ClickHouse, deduplicated by batch. On top, a Metrics page for executions by app and trigger, API calls by source, MCP calls and webhooks, over 3 hours to 90 days.",
+        tags: "clickhouse · redis streams · analytics",
+      },
+      {
+        title: "Execution admission in front of Temporal",
+        note: "After a burst flooded the engine, I moved admission ahead of it: one atomic Redis call reserves the workspace and per-account slots, and over-limit runs wait in their queue instead of inside Temporal.",
+        tags: "concurrency · redis · bullmq",
       },
       {
         title: "Tenant isolation, end to end",
@@ -66,7 +81,7 @@ const roles: Role[] = [
       },
       {
         title: "Root-causing the quiet failures",
-        note: "Loops that lost items while every batch reported success, lock releases that retried until the pods ran out of memory, a worker-thread leak, and a database stall that stranded runs for good.",
+        note: "Loops that lost items while every batch reported success, concurrent edits that silently corrupted workflow graphs, archival deleting persistent tables, lock releases that retried until pods ran out of memory, and one file upload that OOM-killed every code executor.",
         tags: "rca · go · node.js",
       },
     ],
@@ -119,6 +134,20 @@ const roles: Role[] = [
     highlights: [],
   },
 ];
+/* ===== The spec row under the hero ===== */
+const spec = [
+  { label: "Currently", value: `${roles[0].title}, ${roles[0].org}` },
+  { label: "Since", value: "May 2023, on the founding team" },
+  { label: "Stack", value: "Go, Node.js, TypeScript, Temporal, Kubernetes" },
+  { label: "Off duty", value: "Diecasts, CS2, Genshin, records" },
+];
+
+const genshinStats = genshin && [
+  { label: "Adventure rank", value: String(genshin.adventureRank) },
+  { label: "Archons", value: `${genshin.archons.filter(seat => seat.character).length}/${genshin.archons.length}` },
+  ...(genshin.abyssStars === undefined ? [] : [{ label: "Spiral Abyss", value: `${genshin.abyssStars}★` }]),
+];
+
 ---
 
 <Layout>
@@ -126,62 +155,58 @@ const roles: Role[] = [
   <main id="main-content">
     <!-- ===== Hero ===== -->
     <div class="wrap hero">
-      <div class="hero-copy">
-        <p class="eyebrow reveal !normal-case !tracking-[0.04em]">#!/usr/bin/env devesh</p>
-        <h1 class="hero-title reveal" style="--d: 80ms">
-          Engineer by profession, <em>artist</em> by&nbsp;heart.
-        </h1>
-        <p class="hero-lead reveal" style="--d: 160ms">
-          I'm Devesh, a backend and distributed systems engineer. At
-          <a href="https://www.refold.ai/" target="_blank" rel="noopener" class="ink-link text-skin-accent">Refold.ai</a>
-          I build workflow orchestration and integration infrastructure: the engine under more than a million
-          workflow runs a day. Away from the terminal there is writing, music, philosophy, a shelf of 1:64
-          diecasts, CS2, and far too much Genshin Impact.
-        </p>
-        <div class="hero-links reveal" style="--d: 240ms">
-          <a href="#writing" class="ink-link">Read the writing ↓</a>
-          <a href="/about/" class="ink-link">More about me →</a>
-        </div>
-      </div>
-
+      <p class="eyebrow reveal">Backend &amp; distributed systems · Refold.ai</p>
+      <h1 class="hero-title reveal" style="--d: 80ms">Devesh Anand<span class="text-skin-accent">.</span></h1>
+      <p class="hero-lead reveal" style="--d: 160ms">
+        I'm a backend and distributed systems engineer. At
+        <a href="https://www.refold.ai/" target="_blank" rel="noopener" class="ink-link text-skin-accent">Refold.ai</a>
+        I build workflow orchestration and integration infrastructure: the engine under more than a million
+        workflow runs a day. Away from the terminal there is writing, music, philosophy, a shelf of 1:64
+        diecasts, CS2, and far too much Genshin Impact.
+      </p>
+      <dl class="spec reveal" style="--d: 240ms">
+        {
+          spec.map(({ label, value }) => (
+            <div>
+              <dt class="eyebrow">{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))
+        }
+      </dl>
     </div>
 
-    <!-- ===== 01 Writing ===== -->
+    <!-- ===== Writing ===== -->
     <section id="writing" class="wrap home-section">
       <header class="section-head">
-        <span class="eyebrow">01</span>
         <h2>Writing</h2>
-        <p>On software, and on being a person. Some of it from 2020, when I mostly wrote about the second.</p>
+        <a href="/posts/" class="eyebrow ink-link">All {sortedPosts.length} posts →</a>
       </header>
-      <div>
-        <ul>
-          {homePosts.map(({ data }) => <Card href={`/${data.slug}`} frontmatter={data} secHeading={false} />)}
-        </ul>
-        <div class="section-more">
-          <a href="/posts/" class="ink-link">All {sortedPosts.length} posts →</a>
-          <a href="/archives/" class="ink-link">Archive</a>
-          <a href="/rss.xml" class="ink-link">RSS</a>
-        </div>
+      <ul>
+        {homePosts.map(({ data }) => <Card href={`/${data.slug}`} frontmatter={data} secHeading={false} />)}
+      </ul>
+      <div class="section-more">
+        <a href="/archives/" class="ink-link">Archive</a>
+        <a href="/rss.xml" class="ink-link">RSS</a>
       </div>
     </section>
 
-    <!-- ===== 02 Work ===== -->
+    <!-- ===== Work ===== -->
     <section id="work" class="wrap home-section">
       <header class="section-head">
-        <span class="eyebrow">02</span>
         <h2>Work</h2>
-        <p>Refold.ai (formerly Cobalt), since May 2023. Go, Node.js and TypeScript on Temporal, Kubernetes, PostgreSQL and Redis.</p>
+        <span class="eyebrow">Refold.ai, since May 2023</span>
       </header>
-      <div>
-        <p class="work-intro">
-          I work on the parts you only notice when they fail: a workflow engine that has to remember where it was after a crash, the queues in
-          front of it, the connectors behind it, and the identity layer that keeps one tenant out of another's data.
-        </p>
-        <ol class="roles">
-          {
-            roles.map(role => (
-              <li class:list={["role", { current: role.current }]}>
-                <p class="role-period">{role.period}</p>
+      <p class="work-intro">
+        I work on the parts you only notice when they fail: a workflow engine that has to remember where it was after a crash, the queues in
+        front of it, the connectors behind it, and the identity layer that keeps one tenant out of another's data.
+      </p>
+      <ol class="roles">
+        {
+          roles.map(role => (
+            <li class:list={["role", { current: role.current }]}>
+              <p class="role-period">{role.period}</p>
+              <div>
                 <h3 class="role-title">{role.title}</h3>
                 <p class="role-org">{role.org}</p>
                 <p class="role-summary">{role.summary}</p>
@@ -190,32 +215,28 @@ const roles: Role[] = [
                     {role.highlights.map((item, i) => (
                       <li>
                         <span class="work-num">{String(i + 1).padStart(2, "0")}</span>
-                        <div>
-                          <h4 class="work-title">{item.title}</h4>
-                          <p class="work-note">{item.note}</p>
-                          <p class="work-tags">{item.tags}</p>
-                        </div>
+                        <h4 class="work-title">{item.title}</h4>
+                        <p class="work-note">{item.note}</p>
+                        <p class="work-tags">{item.tags}</p>
                       </li>
                     ))}
                   </ol>
                 )}
-              </li>
-            ))
-          }
-        </ol>
-      </div>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
     </section>
 
-    <!-- ===== 03 Off the clock ===== -->
+    <!-- ===== Off duty ===== -->
     <section id="elsewhere" class="wrap home-section">
       <header class="section-head">
-        <span class="eyebrow">03</span>
-        <h2>Off the clock</h2>
-        <p>The artist-by-heart half.</p>
+        <h2>Off duty</h2>
+        <span class="eyebrow">Garage · gaming · music</span>
       </header>
       <div class="tiles">
         <a href="/gaming/" class="tile tile-gaming group">
-          <div class="crosshair" aria-hidden="true"><span></span></div>
           <div class="tile-text">
             <span class="eyebrow">Gaming</span>
             <span class="tile-title">Counter-Strike, and lately a lot of Teyvat.</span>
@@ -223,22 +244,31 @@ const roles: Role[] = [
               genshin && (
                 <>
                   <span class="tile-desc">I collect Archons, and I'm waiting on the Tsaritsa.</span>
-                  <span class="party">
-                    <span class="party-faces" aria-hidden="true">
-                      {genshin.archons.map(({ character }) =>
-                        character ? (
-                          <img src={character.icon} alt="" width="40" height="40" loading="lazy" decoding="async" />
-                        ) : (
-                          <span class="party-seat">?</span>
-                        )
-                      )}
-                    </span>
-                    <span class="party-meta">{`AR ${genshin.adventureRank}`}</span>
+                  <span class="party-faces" aria-hidden="true">
+                    {genshin.archons.map(({ character }) =>
+                      character ? (
+                        <img src={character.icon} alt="" width="44" height="44" loading="lazy" decoding="async" />
+                      ) : (
+                        <span class="party-seat">?</span>
+                      )
+                    )}
                   </span>
                 </>
               )
             }
           </div>
+          {
+            genshinStats && (
+              <dl class="tile-stats">
+                {genshinStats.map(({ label, value }) => (
+                  <div>
+                    <dt class="eyebrow">{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            )
+          }
         </a>
 
         <a href="/diecasts/" class="tile tile-garage group">
@@ -260,7 +290,8 @@ const roles: Role[] = [
           <div class="record" aria-hidden="true"><span></span></div>
           <div class="tile-text">
             <span class="eyebrow">Music</span>
-            <span class="tile-title">Three playlists on rotation.</span>
+            <span class="tile-title">Playlists on rotation.</span>
+            <span class="tile-desc">From jazz and Sufi to anime soundtracks and Punjabi hip-hop.</span>
           </div>
         </a>
       </div>
@@ -290,115 +321,145 @@ const roles: Role[] = [
 
   /* ===== Hero ===== */
   .hero {
-    @apply pb-20 pt-14 sm:pb-28 sm:pt-24;
+    @apply pb-6 pt-14 sm:pt-20;
   }
   .hero-title {
-    @apply mt-6 text-[2.8rem] leading-[1.02] tracking-[-0.03em] sm:text-[4.2rem] lg:text-[5rem];
-    text-wrap: balance;
-  }
-  .hero-title em {
-    @apply text-skin-accent;
+    @apply mt-4 text-[3.1rem] leading-[1.02] tracking-[-0.03em] sm:text-[4.6rem] lg:text-[5.75rem];
   }
   .hero-lead {
-    @apply mt-8 max-w-[34rem] text-[1.2rem] leading-[1.65] text-skin-base/85;
+    @apply mt-6 max-w-[36rem] text-[1.2rem] leading-[1.6] sm:text-[1.28rem];
   }
-  .hero-links {
-    @apply mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[0.8rem];
+  /* A datasheet row: Currently, Since, Stack, Off duty. */
+  .spec {
+    @apply mt-12 grid grid-cols-2 border-b border-t border-b-skin-line border-t-skin-fill lg:grid-cols-4;
+  }
+  .spec > div {
+    @apply border-skin-line py-4 pr-4 [&:nth-child(even)]:border-l [&:nth-child(even)]:pl-4 lg:[&:not(:first-child)]:border-l lg:[&:not(:first-child)]:pl-5;
+  }
+  .spec > div:nth-child(-n + 2) {
+    @apply max-lg:border-b;
+  }
+  .spec dd {
+    @apply mt-1 text-[1rem] leading-snug;
   }
 
   /* ===== Sections ===== */
   .home-section {
-    @apply grid gap-8 border-t border-skin-line py-16 sm:py-24 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16;
+    @apply pt-20 sm:pt-28;
+  }
+  .home-section:last-of-type {
+    @apply pb-24 sm:pb-32;
+  }
+  .section-head {
+    @apply flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 border-b border-skin-fill pb-4;
   }
   .section-head h2 {
-    @apply mt-3 text-[2.2rem] leading-none tracking-[-0.02em] sm:text-[2.7rem];
-  }
-  .section-head p {
-    @apply mt-4 max-w-[22rem] text-[0.98rem] leading-relaxed text-skin-muted;
-  }
-  @screen lg {
-    .section-head {
-      @apply sticky top-8 self-start;
-    }
+    @apply text-[2rem] leading-none sm:text-[2.2rem];
   }
   .section-more {
-    @apply mt-8 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[0.8rem] text-skin-muted;
-  }
-  .section-more a:first-child {
-    @apply text-skin-base;
+    @apply mt-6 flex flex-wrap gap-x-8 gap-y-2 font-mono text-[0.78rem] text-skin-muted;
   }
 
   /* ===== Work ===== */
   .work-intro {
-    @apply max-w-[38rem] text-[1.2rem] leading-[1.65];
+    @apply mt-8 max-w-[40rem] text-[1.15rem] leading-[1.6];
   }
-  /* A timeline: one rule down the left, a dot per role, filled for the current one. */
   .roles {
-    @apply ml-1 mt-12 border-l border-skin-line;
+    @apply mt-8 border-t border-skin-line;
   }
   .role {
-    @apply relative pb-16 pl-7 last:pb-0 sm:pl-10;
-  }
-  .role::before {
-    content: "";
-    @apply absolute -left-[5px] top-[0.3rem] h-[9px] w-[9px] rounded-full border border-skin-muted bg-skin-fill;
-  }
-  .role.current::before {
-    @apply border-skin-accent bg-skin-accent;
+    @apply grid gap-x-8 gap-y-3 border-b border-skin-line py-8 lg:grid-cols-[11rem_minmax(0,1fr)];
   }
   .role-period {
-    @apply font-mono text-[0.72rem] uppercase tracking-[0.14em] text-skin-muted;
+    @apply flex items-center gap-2 self-start pt-1 font-mono text-[0.75rem] text-skin-muted;
   }
-  .role.current .role-period {
-    @apply text-skin-accent;
+  .role.current .role-period::before {
+    content: "";
+    @apply h-[7px] w-[7px] rounded-full bg-skin-accent;
   }
   .role-title {
-    @apply mt-3 text-[1.7rem] leading-[1.1] tracking-[-0.015em] sm:text-[1.95rem];
+    @apply text-[1.5rem] leading-[1.15] sm:text-[1.65rem];
+    font-variation-settings: "wdth" 112;
   }
   .role-org {
-    @apply mt-2 font-mono text-[0.78rem] text-skin-muted;
+    @apply mt-1 text-[1rem] text-skin-muted;
   }
   .role-summary {
-    @apply mt-5 max-w-[38rem] text-[1.1rem] leading-[1.65] text-skin-base/85;
+    @apply mt-3 max-w-[40rem] leading-[1.6];
   }
+  /* Highlights as a ruled two-column sheet. */
   .work-list {
-    @apply mt-8;
+    @apply mt-6 grid border-t border-skin-line sm:grid-cols-2;
   }
   .work-list li {
-    @apply grid grid-cols-[2.25rem_1fr] gap-x-4 border-b border-skin-line py-5 first:border-t sm:grid-cols-[2.5rem_1fr];
+    @apply border-b border-skin-line py-5 sm:pr-6 sm:[&:nth-child(even)]:border-l sm:[&:nth-child(even)]:pl-6;
   }
   .work-num {
-    @apply pt-[0.3rem] font-mono text-[0.72rem] text-skin-accent;
+    @apply font-mono text-[0.72rem] text-skin-accent;
   }
   .work-title {
-    @apply text-[1.15rem] font-normal leading-snug;
+    @apply mt-2 font-display text-[1.1rem] leading-[1.3] tracking-[-0.01em];
+    font-weight: 580;
+    font-variation-settings: "wdth" 106;
   }
   .work-note {
-    @apply mt-2 max-w-[38rem] text-[0.98rem] leading-relaxed text-skin-muted;
+    @apply mt-2 text-[0.95rem] leading-relaxed text-skin-muted;
   }
   .work-tags {
-    @apply mt-3 font-mono text-[0.66rem] uppercase tracking-[0.12em] text-skin-muted/80;
+    @apply mt-3 font-mono text-[0.7rem] text-skin-muted;
   }
 
   /* ===== Tiles ===== */
   .tiles {
-    @apply grid gap-4 sm:grid-cols-2;
+    @apply mt-6 grid gap-4 sm:grid-cols-2;
   }
   .tile {
-    @apply relative flex flex-col justify-between overflow-hidden border border-skin-line p-6 transition-colors duration-300 hover:border-skin-accent/60;
+    @apply relative flex flex-col justify-between overflow-hidden border border-skin-line bg-skin-card p-6 transition-colors duration-300 hover:border-skin-accent/60;
   }
   .tile-text {
     @apply relative flex flex-col gap-2;
   }
   .tile-title {
-    @apply font-display text-[1.6rem] leading-[1.1] tracking-[-0.01em] transition-colors group-hover:text-skin-accent;
+    @apply mt-1 max-w-[22ch] font-display text-[1.55rem] leading-[1.12] tracking-[-0.02em] transition-colors group-hover:text-skin-accent;
+    font-variation-settings: "wdth" 112;
   }
   .tile-desc {
-    @apply text-[0.98rem] text-skin-muted;
+    @apply max-w-[26rem] text-[0.98rem] text-skin-muted;
+  }
+
+  .tile-gaming {
+    @apply gap-8 sm:col-span-2 lg:flex-row lg:items-end;
+  }
+  .party-faces {
+    @apply mt-3 flex gap-1 sm:gap-2;
+  }
+  .party-faces > * {
+    @apply h-9 w-9 shrink-0 rounded-full sm:h-11 sm:w-11 border border-skin-line bg-skin-fill object-cover transition-transform duration-300;
+  }
+  .group:hover .party-faces > * {
+    @apply -translate-y-0.5;
+  }
+  /* The empty seat for an Archon who hasn't arrived. */
+  .party-seat {
+    @apply flex items-center justify-center border-dashed border-skin-muted font-mono text-[0.8rem] text-skin-muted;
+  }
+  .tile-stats {
+    @apply grid shrink-0 grid-cols-3 border border-skin-line bg-skin-fill;
+  }
+  .tile-stats > div {
+    @apply flex flex-col justify-between px-4 py-3 sm:px-5 [&+div]:border-l [&+div]:border-skin-line;
+  }
+  .tile-stats dd {
+    @apply mt-1 font-display text-[1.9rem] leading-none tracking-[-0.02em] sm:text-[2.1rem];
+    font-weight: 700;
+    font-variation-settings: "wdth" 125;
+  }
+  .tile-stats div:first-child dd {
+    @apply text-skin-accent;
   }
 
   .tile-garage {
-    @apply min-h-[26rem];
+    @apply min-h-[24rem];
   }
   .tile-garage .tile-text {
     @apply mt-8;
@@ -421,14 +482,7 @@ const roles: Role[] = [
   .tile-music {
     @apply min-h-[16rem];
   }
-  .tile-gaming {
-    @apply min-h-[18rem] sm:col-span-2;
-  }
-  .tile-gaming .tile-desc {
-    @apply max-w-[24rem];
-  }
-  .tile-music .tile-text,
-  .tile-gaming .tile-text {
+  .tile-music .tile-text {
     @apply mt-auto;
   }
   .record {
@@ -447,44 +501,4 @@ const roles: Role[] = [
     background: conic-gradient(from 30deg, transparent 0 15%, rgb(255 255 255 / 0.12) 20%, transparent 26% 65%, rgb(255 255 255 / 0.08) 70%, transparent 76%);
   }
 
-  .party {
-    @apply mt-3 flex flex-wrap items-center gap-x-4 gap-y-2;
-  }
-  .party-faces {
-    @apply flex;
-  }
-  .party-faces > * {
-    @apply -ml-2.5 h-10 w-10 rounded-full bg-skin-card object-cover transition-transform duration-300 first:ml-0;
-    box-shadow: 0 0 0 2px rgb(var(--color-fill));
-  }
-  /* The empty seat for an Archon who hasn't arrived. */
-  .party-seat {
-    @apply flex items-center justify-center border border-dashed border-skin-muted bg-skin-fill font-display text-[1.1rem] text-skin-muted;
-  }
-  .group:hover .party-faces > * {
-    @apply -translate-y-0.5;
-  }
-  .party-meta {
-    @apply whitespace-nowrap font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted;
-  }
-
-  .crosshair {
-    @apply absolute right-8 top-8 h-24 w-24 rounded-full border border-skin-muted/50 transition-transform duration-500 group-hover:scale-90;
-  }
-  .crosshair::before,
-  .crosshair::after {
-    content: "";
-    @apply absolute left-1/2 top-1/2;
-  }
-  .crosshair::before {
-    @apply h-px w-14 -translate-x-1/2 -translate-y-1/2;
-    background: linear-gradient(90deg, rgb(var(--color-text-base)) 0 38%, transparent 38% 62%, rgb(var(--color-text-base)) 62%);
-  }
-  .crosshair::after {
-    @apply h-14 w-px -translate-x-1/2 -translate-y-1/2;
-    background: linear-gradient(180deg, rgb(var(--color-text-base)) 0 38%, transparent 38% 62%, rgb(var(--color-text-base)) 62%);
-  }
-  .crosshair span {
-    @apply absolute left-1/2 top-1/2 h-1 w-1 -translate-x-1/2 -translate-y-1/2 rounded-full bg-skin-accent;
-  }
 </style>

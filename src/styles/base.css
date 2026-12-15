@@ -41,7 +41,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply flex min-h-[100svh] flex-col bg-skin-fill font-serif text-[1.125rem] text-skin-base selection:bg-skin-accent selection:text-skin-inverted;
+    @apply flex min-h-[100svh] flex-col bg-skin-fill font-sans text-[1.09375rem] leading-[1.6] text-skin-base selection:bg-skin-accent selection:text-skin-inverted;
     font-optical-sizing: auto;
   }
   /* A faint paper grain over everything; purely decorative. */
@@ -57,12 +57,18 @@
   section {
     @apply mx-auto max-w-3xl px-5;
   }
+  /* Display type: Anybody set semi-expanded and semibold. */
   h1, h2, h3 {
-    @apply font-display font-light tracking-[-0.015em];
+    @apply font-display;
   }
-  /* Display type is Spectral Light wherever it's used. */
-  .font-display {
-    @apply font-light;
+  h1, h2, h3, .font-display {
+    letter-spacing: -0.02em;
+    font-weight: 620;
+    font-variation-settings: "wdth" 115;
+  }
+  /* Martian Mono runs wide by default; narrow it a step for labels and code. */
+  .font-mono, code, kbd, pre {
+    font-variation-settings: "wdth" 87.5;
   }
   a {
     @apply outline-2 outline-offset-2 outline-skin-fill focus-visible:no-underline focus-visible:outline-dashed;
@@ -74,20 +80,21 @@
     @apply inline-block h-6 w-6 scale-125 fill-transparent stroke-current stroke-2 opacity-90 group-hover:fill-transparent sm:scale-110;
   }
   .prose {
-    @apply prose-headings:!text-skin-base prose-h2:!mb-4 prose-h2:!mt-14 prose-h3:!mb-3 prose-h3:italic prose-p:!text-skin-base prose-a:!text-skin-base prose-a:decoration-skin-accent/60 prose-a:decoration-1 prose-a:underline-offset-4 prose-blockquote:!border-l-skin-accent prose-blockquote:font-normal prose-blockquote:italic prose-blockquote:!text-skin-muted prose-figcaption:!text-skin-muted prose-figcaption:font-mono prose-figcaption:text-xs prose-strong:!text-skin-base prose-code:rounded prose-code:bg-skin-card prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:before:!content-none prose-code:after:!content-none prose-ol:!text-skin-base prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent prose-table:text-skin-base prose-th:border prose-th:border-skin-line prose-td:border prose-td:border-skin-line prose-img:!my-2 prose-img:mx-auto prose-img:rounded-sm prose-hr:!border-skin-line;
+    @apply prose-headings:!text-skin-base prose-h2:!mb-4 prose-h2:!mt-14 prose-h3:!mb-3 prose-p:!text-skin-base prose-a:!text-skin-base prose-a:decoration-skin-accent/60 prose-a:decoration-1 prose-a:underline-offset-4 prose-blockquote:!border-l-skin-accent prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:!text-skin-muted prose-figcaption:!text-skin-muted prose-figcaption:font-mono prose-figcaption:text-xs prose-strong:!text-skin-base prose-code:rounded prose-code:bg-skin-card prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-normal prose-code:before:!content-none prose-code:after:!content-none prose-ol:!text-skin-base prose-ul:overflow-x-clip prose-ul:!text-skin-base prose-li:marker:!text-skin-accent prose-table:text-skin-base prose-th:border prose-th:border-skin-line prose-td:border prose-td:border-skin-line prose-img:!my-2 prose-img:mx-auto prose-img:rounded-sm prose-hr:!border-skin-line;
   }
   html .prose {
-    font-size: 1.1875rem;
+    font-size: 1.125rem;
     line-height: 1.72;
   }
   html .prose :where(h2) {
-    font-weight: 400;
-    font-size: 2rem;
+    font-weight: 620;
+    font-size: 1.75rem;
     line-height: 1.15;
   }
   html .prose :where(h3) {
-    font-weight: 400;
-    font-size: 1.5rem;
+    font-weight: 600;
+    font-size: 1.3rem;
+    font-variation-settings: "wdth" 108;
   }
   html .prose :where(pre) {
     font-size: 0.8rem;
@@ -95,14 +102,6 @@
   }
   .prose a {
     @apply break-words transition-colors hover:!text-skin-accent hover:decoration-skin-accent;
-  }
-  /* Drop cap on a post's opening paragraph, whether or not it opens with an image.
-     Global because the article body arrives through set:html, outside Astro's scoping. */
-  .post-prose > div > p:first-child:not(:has(img))::first-letter,
-  .post-prose > div > :is(figure, p:has(img)):first-child + p::first-letter {
-    @apply float-left mr-2 mt-[0.3rem] font-display text-skin-accent;
-    font-size: 4.2em;
-    line-height: 0.8;
   }
   .prose thead th:first-child,
   tbody td:first-child,
@@ -157,7 +156,6 @@
   }
 
   figcaption {
-    font-style: italic;
     padding: 2px;
     text-align: center;
   }
@@ -187,11 +185,11 @@
   }
   /* Big display title for standalone pages (about, contact, gaming, music…). */
   .page-title {
-    @apply mt-4 font-display text-[2.6rem] leading-none tracking-[-0.025em] sm:text-[3.6rem];
+    @apply mt-4 font-display text-[2.4rem] leading-[1.02] tracking-[-0.025em] sm:text-[3.4rem];
   }
-  /* Small mono label: the engineer's annotations around the writer's text. */
+  /* Small mono label, the spec-sheet annotations around the text. */
   .eyebrow {
-    @apply font-mono text-[0.7rem] uppercase tracking-[0.16em] text-skin-muted;
+    @apply font-mono text-[0.75rem] text-skin-muted;
   }
   /* Underline that draws in from the left on hover. */
   .ink-link {
@@ -204,7 +202,7 @@
 
   /* Search fields (site search and the garage). */
   .search-input {
-    @apply block w-full border-0 border-b border-skin-line bg-transparent py-3 pl-10 pr-3 font-serif text-[1.15rem] transition-colors placeholder:italic placeholder:text-skin-muted focus:border-skin-accent focus:outline-none;
+    @apply block w-full border-0 border-b border-skin-line bg-transparent py-3 pl-10 pr-3 font-sans text-[1.1rem] transition-colors placeholder:text-skin-muted focus:border-skin-accent focus:outline-none;
   }
 
   /* Post row, shared by the homepage, /posts, tags, archives and search. */
@@ -215,19 +213,20 @@
     @apply grid grid-cols-[1fr_auto] items-baseline gap-x-6 gap-y-1 py-6 sm:grid-cols-[6.5rem_1fr_auto];
   }
   .card-date {
-    @apply col-span-2 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted sm:col-span-1;
+    @apply col-span-2 font-mono text-[0.75rem] text-skin-muted sm:col-span-1;
   }
   .card-body {
     @apply block min-w-0;
   }
   .card-title {
-    @apply font-display text-[1.4rem] leading-[1.2] tracking-[-0.01em] transition-colors group-hover:text-skin-accent sm:text-[1.55rem];
+    @apply font-display text-[1.3rem] leading-[1.25] tracking-[-0.012em] transition-colors group-hover:text-skin-accent sm:text-[1.4rem];
+    font-variation-settings: "wdth" 108;
   }
   .card-desc {
     @apply mt-2 line-clamp-2 max-w-[38rem] text-[1rem] leading-relaxed text-skin-muted;
   }
   .card-flag {
-    @apply mt-3 inline-block border border-skin-accent/40 px-1.5 py-0.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-skin-accent;
+    @apply mt-3 inline-block border border-skin-accent/40 px-1.5 py-0.5 font-mono text-[0.7rem] text-skin-accent;
   }
   .card-arrow {
     @apply self-center font-mono text-skin-muted transition-all duration-300 group-hover:translate-x-1 group-hover:text-skin-accent;

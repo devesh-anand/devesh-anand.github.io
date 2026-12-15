@@ -17,12 +17,12 @@ export interface Props {
 const { activeNav } = Astro.props;
 
 const links = [
-  { href: "/posts/", label: "writing", key: "posts" },
-  { href: "/about/", label: "about", key: "about" },
-  { href: "/diecasts/", label: "garage", key: "diecasts" },
-  { href: "/music/", label: "music", key: "music" },
-  { href: "/gaming/", label: "gaming", key: "gaming" },
-  { href: "/contact/", label: "contact", key: "contact" },
+  { href: "/posts/", label: "Writing", key: "posts" },
+  { href: "/about/", label: "About", key: "about" },
+  { href: "/diecasts/", label: "Garage", key: "diecasts" },
+  { href: "/music/", label: "Music", key: "music" },
+  { href: "/gaming/", label: "Gaming", key: "gaming" },
+  { href: "/contact/", label: "Contact", key: "contact" },
 ];
 ---
 
@@ -30,7 +30,7 @@ const links = [
   <a id="skip-to-content" href="#main-content">Skip to content</a>
   <div class="wrap nav-container">
     <a href="/" class="wordmark" aria-label={`${SITE.title}, home`}>
-      <span class="wordmark-name">deve</span><span class="wordmark-ext">.sh</span>
+      deve<span class="wordmark-dot">.</span>sh
     </a>
     <nav id="nav-menu">
       <button
@@ -116,16 +116,15 @@ const links = [
     @apply relative flex flex-wrap items-center justify-between py-5 sm:py-7;
   }
   .wordmark {
-    @apply flex items-baseline leading-none;
+    @apply font-display text-[1.35rem] leading-none tracking-[-0.02em];
+    font-weight: 750;
+    font-variation-settings: "wdth" 125;
   }
-  .wordmark-name {
-    @apply font-display text-[1.85rem] italic tracking-[-0.02em];
+  .wordmark-dot {
+    @apply inline-block text-skin-accent transition-transform duration-300;
   }
-  .wordmark-ext {
-    @apply ml-[1px] font-mono text-[0.95rem] text-skin-accent transition-transform duration-300;
-  }
-  .wordmark:hover .wordmark-ext {
-    @apply translate-x-0.5;
+  .wordmark:hover .wordmark-dot {
+    @apply -translate-y-0.5;
   }
 
   nav {
@@ -138,13 +137,13 @@ const links = [
     @apply h-7 w-7 fill-none;
   }
   #menu-items {
-    @apply absolute right-5 top-full z-40 mt-px w-48 flex-col gap-1 border border-skin-line bg-skin-fill p-3 sm:static sm:mt-0 sm:w-auto sm:flex-row sm:items-center sm:gap-6 sm:border-0 sm:bg-transparent sm:p-0;
+    @apply absolute right-5 top-full z-40 mt-px w-48 flex-col gap-1 border border-skin-line bg-skin-fill p-3 sm:static sm:mt-0 sm:w-auto sm:flex-row sm:items-center sm:gap-4 sm:border-0 lg:gap-6 sm:bg-transparent sm:p-0;
   }
   #menu-items:not(.display-none) {
     @apply flex;
   }
   .nav-link {
-    @apply relative block py-1.5 font-mono text-[0.8rem] lowercase tracking-wide text-skin-muted transition-colors hover:text-skin-base sm:py-0;
+    @apply relative block py-1.5 text-[0.97rem] text-skin-muted transition-colors hover:text-skin-base sm:py-0;
   }
   .nav-link.active {
     @apply text-skin-base;

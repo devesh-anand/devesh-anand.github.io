@@ -142,10 +142,10 @@ const showDek = description.length <= 200 && !(post.body ?? "").includes(descrip
     text-wrap: balance;
   }
   .post-dek {
-    @apply mt-6 text-[1.25rem] italic leading-relaxed text-skin-muted;
+    @apply mt-6 text-[1.2rem] leading-relaxed text-skin-muted;
   }
   .post-meta {
-    @apply mt-8 flex flex-wrap gap-x-3 border-t border-skin-line pt-4 font-mono text-[0.72rem] uppercase tracking-[0.12em] text-skin-muted;
+    @apply mt-8 flex flex-wrap gap-x-3 border-t border-skin-line pt-4 font-mono text-[0.72rem] text-skin-muted;
   }
   .post-prose {
     @apply max-w-none;
@@ -159,11 +159,12 @@ const showDek = description.length <= 200 && !(post.body ?? "").includes(descrip
   .post-actions {
     @apply flex flex-wrap items-center justify-between gap-4;
   }
+  /* Each link carries its own border, so a post with only a next (or only a previous) leaves no empty cell. */
   .post-nav {
-    @apply mt-16 grid gap-px border border-skin-line bg-skin-line sm:grid-cols-2;
+    @apply mt-16 grid gap-4 sm:grid-cols-2;
   }
   .post-nav-link {
-    @apply flex flex-col gap-3 bg-skin-fill p-6 transition-colors hover:bg-skin-card/60;
+    @apply flex flex-col gap-3 border border-skin-line p-6 transition-colors hover:border-skin-accent/60 hover:bg-skin-card/60;
   }
   .post-nav-title {
     @apply font-display text-[1.3rem] leading-tight transition-colors group-hover:text-skin-accent;
@@ -246,7 +247,7 @@ const showDek = description.length <= 200 && !(post.body ?? "").includes(descrip
 
       const copyButton = document.createElement("button");
       copyButton.className =
-        "copy-code absolute right-3 -top-3 rounded-sm border border-skin-line bg-skin-fill px-2 py-1 font-mono text-[0.65rem] uppercase tracking-wider leading-4 text-skin-muted hover:text-skin-accent";
+        "copy-code absolute right-3 -top-3 rounded-sm border border-skin-line bg-skin-fill px-2 py-1 font-mono text-[0.65rem] leading-4 text-skin-muted hover:text-skin-accent";
       copyButton.innerHTML = copyButtonLabel;
       codeBlock.setAttribute("tabindex", "0");
       codeBlock.appendChild(copyButton);
