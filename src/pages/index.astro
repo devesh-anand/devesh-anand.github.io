@@ -32,21 +32,21 @@ const roles: Role[] = [
     org: "Refold.ai",
     current: true,
     summary:
-      "Led the migration of workflow orchestration onto a new Go and Temporal engine, then kept it upright: admission, isolation, storage, and the failures that only show at scale. I also own enterprise auth and security readiness, reworked AutoPilot end to end, and built the product metrics pipeline.",
+      "Led the migration of workflow orchestration onto Go and Temporal and kept it upright at scale. I also own enterprise auth and security readiness, reworked AutoPilot, and built product metrics.",
     highlights: [
       {
         title: "Leading the migration to a new orchestration engine",
-        note: "I led the move off the legacy Node.js engine onto Go and Temporal, end to end: a Pebble and Raft store for run state, gRPC bridges, a per-org rollout switch, a harness to prove parity before each customer moved, and the behaviour gaps customers found after. Its Postgres store held twice the busiest production minute for an hour.",
+        note: "I led the move off the legacy Node.js engine onto Go and Temporal, from the Raft-backed run store and per-org rollout to parity checks before each customer moved.",
         tags: "go · temporal · migration",
       },
       {
         title: "Owning enterprise auth",
-        note: "Per-org OIDC single sign-on, SCIM 2.0 and just-in-time provisioning with identity-provider groups mapped to roles, login, one-time codes, password reset and MFA scoped per org for people in several orgs, and account security actions limited to owners and admins.",
+        note: "Per-org OIDC single sign-on, SCIM and just-in-time provisioning with groups mapped to roles, and login, one-time codes and MFA scoped per org for people in several orgs.",
         tags: "sso · scim · mfa · rbac",
       },
       {
         title: "Security readiness, from pentest to review",
-        note: "Closed an external pentest's SSRF finding where requests leave each service, so every path to a tenant-supplied URL is guarded, replaced reusable session tokens in connect links with single-use codes, and caught sandbox escapes, a privilege escalation and a secret leak in review before they shipped.",
+        note: "Closed an external pentest's SSRF finding on every path to a tenant-supplied URL, swapped reusable connect-link tokens for single-use codes, and caught a privilege escalation and sandbox escapes in review.",
         tags: "pentest · ssrf · review",
       },
       {
@@ -56,12 +56,12 @@ const roles: Role[] = [
       },
       {
         title: "Reworking AutoPilot and Issues",
-        note: "I redesigned and rebuilt AutoPilot, the agent that diagnoses and heals failed runs. A shared error taxonomy and fingerprint give each failure one identity, rules and a small model triage it, and the agent runs only on what's new. It now acts too: it retries steps after the provider's Retry-After, ships verified fixes on Auto or once approved, and a new Issues page shows who acts next.",
+        note: "I redesigned and rebuilt the agent that diagnoses and heals failed runs: each failure gets one identity, so the agent runs only on new ones, then retries steps or ships verified fixes itself.",
         tags: "ai agents · triage · self-healing",
       },
       {
         title: "Product metrics on ClickHouse",
-        note: "Every service emits small protobuf events to a Redis stream and one ingester writes them to ClickHouse, deduplicated by batch. On top, a Metrics page for executions by app and trigger, API calls by source, MCP calls and webhooks, over 3 hours to 90 days.",
+        note: "Events from every service flow through a Redis stream into ClickHouse, feeding a Metrics page for executions, API and MCP calls, and webhooks.",
         tags: "clickhouse · redis streams · analytics",
       },
       {
@@ -81,7 +81,7 @@ const roles: Role[] = [
       },
       {
         title: "Root-causing the quiet failures",
-        note: "Loops that lost items while every batch reported success, concurrent edits that silently corrupted workflow graphs, archival deleting persistent tables, lock releases that retried until pods ran out of memory, and one file upload that OOM-killed every code executor.",
+        note: "Loops that lost items while every batch reported success, concurrent edits that corrupted workflow graphs, and lock releases that retried until pods ran out of memory.",
         tags: "rca · go · node.js",
       },
     ],
