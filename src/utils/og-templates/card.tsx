@@ -9,7 +9,7 @@ const MUTED = "#6b6b6b";
 const ACCENT = "#2b4acb";
 const LINE = "#e5e5e5";
 
-const mono = { fontFamily: "Fragment Mono", textTransform: "uppercase", letterSpacing: 3 } as const;
+const mono = { fontFamily: "Martian Mono", fontWeight: 400 } as const;
 
 /** A 1200×630 share card in the site's style: wordmark and label on top, the title, then a byline. */
 export default async function card({ label, title, text }: { label: string; title: ReactNode; text: string }) {
@@ -25,15 +25,15 @@ export default async function card({ label, title, text }: { label: string; titl
         background: "#ffffff",
         color: INK,
         padding: "64px 80px",
-        fontFamily: "Spectral",
-        fontWeight: 300,
+        fontFamily: "Anybody",
+        fontWeight: 600,
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
-        {/* Satori doesn't align baselines across fonts, so the mono ".sh" is lifted by hand. */}
-        <div style={{ display: "flex", alignItems: "flex-end" }}>
-          <span style={{ fontSize: 46, fontStyle: "italic", letterSpacing: -1 }}>deve</span>
-          <span style={{ fontFamily: "Fragment Mono", fontSize: 22, color: ACCENT, marginLeft: 3, marginBottom: 11 }}>.sh</span>
+        <div style={{ display: "flex", fontSize: 38, fontWeight: 700, letterSpacing: -1 }}>
+          <span>deve</span>
+          <span style={{ color: ACCENT }}>.</span>
+          <span>sh</span>
         </div>
         <span style={{ ...mono, fontSize: 18, color: MUTED }}>{label}</span>
       </div>
@@ -63,10 +63,10 @@ export default async function card({ label, title, text }: { label: string; titl
       width: 1200,
       height: 630,
       embedFont: true,
-      // Fonts are subset to the text drawn; the mono labels are uppercased by CSS, so include both cases.
-      fonts: (await loadGoogleFonts(`deve.sh${text}${(label + SITE.author + host).toUpperCase()}`)) as FontOptions[],
+      // Fonts are subset to the text drawn.
+      fonts: (await loadGoogleFonts(`deve.sh${text}${label}${SITE.author}${host}`)) as FontOptions[],
     }
   );
 }
 
-export { ACCENT };
+export { ACCENT, MUTED };

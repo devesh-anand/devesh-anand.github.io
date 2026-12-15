@@ -43,11 +43,13 @@ async function loadGoogleFonts(
 ): Promise<
   Array<{ name: string; data: ArrayBuffer; weight: number; style: string }>
 > {
-  // The site's own faces: Spectral Light (and its italic) for titles, Fragment Mono for labels.
+  // The site's own faces: Anybody semi-expanded for titles, expanded for the wordmark, normal width for text,
+  // and Martian Mono for labels. This user agent gets static instances, one per width and weight asked for.
   const fontsConfig = [
-    { name: "Spectral", font: "Spectral:wght@300", weight: 300, style: "normal" },
-    { name: "Spectral", font: "Spectral:ital,wght@1,300", weight: 300, style: "italic" },
-    { name: "Fragment Mono", font: "Fragment+Mono", weight: 400, style: "normal" },
+    { name: "Anybody", font: "Anybody:wght@400", weight: 400, style: "normal" },
+    { name: "Anybody", font: "Anybody:wdth,wght@112.5,600", weight: 600, style: "normal" },
+    { name: "Anybody", font: "Anybody:wdth,wght@125,700", weight: 700, style: "normal" },
+    { name: "Martian Mono", font: "Martian+Mono:wdth,wght@87.5,400", weight: 400, style: "normal" },
   ];
 
   const fonts = await Promise.all(

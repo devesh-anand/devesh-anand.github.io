@@ -70,10 +70,10 @@ module.exports = {
         }
       },
       fontFamily: {
-        // Spectral throughout: Light for display (see .font-display in base.css), Regular for reading.
-        display: ["Spectral", "Georgia", "serif"],
-        serif: ["Spectral", "Georgia", "serif"],
-        mono: ["'Fragment Mono'", "ui-monospace", "monospace"],
+        // Anybody has a width axis: set wide for display (see base.css), normal for reading.
+        display: ["Anybody", "system-ui", "sans-serif"],
+        sans: ["Anybody", "system-ui", "sans-serif"],
+        mono: ["'Martian Mono'", "ui-monospace", "monospace"],
       },
 
       typography: {

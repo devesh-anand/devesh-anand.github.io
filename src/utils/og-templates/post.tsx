@@ -8,7 +8,7 @@ export default (post: CollectionEntry<"blog">) => {
     label: `Writing · ${date}`,
     text: title,
     title: (
-      <div style={{ display: "flex", fontSize: title.length > 60 ? 64 : 80, lineHeight: 1.08, letterSpacing: -2 }}>
+      <div style={{ display: "flex", fontSize: title.length > 60 ? 56 : 72, lineHeight: 1.1, letterSpacing: -2 }}>
         {title}
       </div>
     ),
