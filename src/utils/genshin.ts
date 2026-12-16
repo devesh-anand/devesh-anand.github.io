@@ -5,10 +5,12 @@ import { getImage } from "astro:assets";
 const UID = "850564357";
 const ENKA = "https://enka.network";
 const STORE = "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/gi";
+// Enka's store lags new releases by weeks; Yatta lists a character on release day.
+const YATTA = "https://gi.yatta.moe/api/v2/en/avatar";
 export const ENKA_PROFILE_URL = `${ENKA}/u/${UID}`;
 
-// I collect Archons. One who isn't in my showcase (the Tsaritsa, for now) gets an empty seat.
-const ARCHONS = ["Venti", "Zhongli", "Raiden Shogun", "Nahida", "Furina", "Mavuika", "Tsaritsa"];
+// I collect Archons, by their playable names (the Tsaritsa plays as Anastasya). One who isn't in my showcase gets an empty seat.
+const ARCHONS = ["Venti", "Zhongli", "Raiden Shogun", "Nahida", "Furina", "Mavuika", "Anastasya"];
 
 const ELEMENTS: Record<string, string> = {
   Wind: "Anemo",
@@ -53,6 +55,7 @@ type EnkaPlayer = {
   showAvatarInfoList?: { avatarId: number; level: number }[];
 };
 type StoreAvatar = { Element: string; NameTextMapHash: number; SideIconName: string };
+type Avatar = { name: string; element: string; iconPath: string };
 
 async function getJson<T>(url: string): Promise<T> {
   const res = await fetch(url, { headers: { "User-Agent": "deve.sh-build" } });
@@ -61,11 +64,20 @@ async function getJson<T>(url: string): Promise<T> {
 }
 
 // Enka's portraits are 256px PNGs of up to 100 KB; the site draws them at 64px or less.
-async function portrait(sideIconName: string) {
-  // The front-facing portrait sits beside the side icon: UI_AvatarIcon_Side_X → UI_AvatarIcon_X.
-  const src = ENKA + sideIconName.replace("_Side_", "_");
-  const image = await getImage({ src, width: 128, height: 128, format: "webp", quality: 80 });
+async function portrait(iconPath: string) {
+  const image = await getImage({ src: ENKA + iconPath, width: 128, height: 128, format: "webp", quality: 80 });
   return image.src;
+}
+
+/** A character Enka's store doesn't list yet, or undefined if Yatta doesn't know them either. */
+async function newcomer(avatarId: number): Promise<Avatar | undefined> {
+  try {
+    const { data } = await getJson<{ data: { name: string; element: string; icon: string } }>(`${YATTA}/${avatarId}`);
+    // Enka already hosts new portraits under the same name Yatta uses.
+    return { name: data.name, element: data.element, iconPath: `/ui/${data.icon}.png` };
+  } catch {
+    return undefined;
+  }
 }
 
 async function load(): Promise<GenshinProfile> {
@@ -76,20 +88,25 @@ async function load(): Promise<GenshinProfile> {
     getJson<Record<string, { Icon: string }>>(`${STORE}/namecards.json`),
   ]);
 
-  const showcase = await Promise.all(
-    (p.showAvatarInfoList ?? []).flatMap(({ avatarId, level }) => {
-      const avatar = avatars[String(avatarId)];
-      if (avatar === undefined) return [];
-      return [
-        portrait(avatar.SideIconName).then(icon => ({
-          name: locs.en[String(avatar.NameTextMapHash)] ?? "Unknown",
-          level,
-          element: ELEMENTS[avatar.Element] ?? avatar.Element,
-          icon,
-        })),
-      ];
-    })
-  );
+  const showcase = (
+    await Promise.all(
+      (p.showAvatarInfoList ?? []).map(async ({ avatarId, level }): Promise<GenshinCharacter[]> => {
+        const stored = avatars[String(avatarId)];
+        const avatar =
+          stored === undefined
+            ? await newcomer(avatarId)
+            : {
+                name: locs.en[String(stored.NameTextMapHash)] ?? "Unknown",
+                element: stored.Element,
+                // The front-facing portrait sits beside the side icon: UI_AvatarIcon_Side_X → UI_AvatarIcon_X.
+                iconPath: stored.SideIconName.replace("_Side_", "_"),
+              };
+        if (avatar === undefined) return [];
+        const icon = await portrait(avatar.iconPath);
+        return [{ name: avatar.name, level, element: ELEMENTS[avatar.element] ?? avatar.element, icon }];
+      })
+    )
+  ).flat();
   const namecard = namecards[String(p.nameCardId)];
 
   return {
